@@ -1,0 +1,22 @@
+---
+interface Props { class?: string; producciones?: boolean }
+const { class: clase, producciones = false } = Astro.props;
+---
+<svg class={clase} viewBox={producciones ? '3 -1 225 64' : '3 -1 225 44'} role="img" aria-label="Nikaia Producciones">
+  <g fill="currentColor">
+    <path d="M37.27 -0.2V42H32.23L9.29 8.87H8.84V42H3.74V-0.2H8.67L31.78 32.99H32.17V-0.2Z" />
+    <path d="M55.64 -0.2V42H50.55V-0.2Z" />
+    <path d="M68.92 42V-0.2H74.02V20.76H74.53L93.5 -0.2H100.13L82.46 18.83L100.13 42H93.96L79.29 22.4L74.02 28.35V42Z" />
+    <path d="M172.34 -0.2V42H167.24V-0.2Z" />
+  </g>
+  <svg x="111.9" y="0" width="40" height="42" viewBox="0 0 40 42">
+    <path d="M3 42 20 3 37 42" fill="none" stroke="currentColor" stroke-width="5" />
+    <polygon class="haz" points="20,18 29,42 11,42" fill="var(--ambar)" />
+  </svg>
+  <svg x="187.67" y="0" width="40" height="42" viewBox="0 0 40 42">
+    <path d="M3 42 20 3 37 42" fill="none" stroke="currentColor" stroke-width="5" />
+  </svg>
+  {producciones && (
+    <text x="117.4" y="61" text-anchor="middle" class="producciones" fill="var(--suave)">PRODUCCIONES</text>
+  )}
+</svg>

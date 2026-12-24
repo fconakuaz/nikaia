@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import { whatsapp } from '../../data/nikaia.ts';
+---
+<Base titulo="El mensaje no se envió | Nikaia Producciones" descripcion="Tu mensaje no se envió." indexar={false}>
+  <section class="simple">
+    <h1>Tu mensaje no se envió</h1>
+    <p>Regresa para revisar los datos, o escríbenos por WhatsApp y te atendemos ahí.</p>
+    <a class="boton" href={whatsapp.liga('Hola, el formulario de su página no me dejó escribirles.')} rel="noopener">Abrir WhatsApp</a>
+  </section>
+</Base>

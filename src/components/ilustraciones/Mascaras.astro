@@ -1,0 +1,21 @@
+---
+import { boca } from '../../lib/figuras.ts';
+const cara = 'M-46 -48Q0 -64 46 -48Q52 22 0 62Q-52 22 -46 -48Z';
+---
+<svg viewBox="0 0 320 220" aria-hidden="true" data-figura="mascaras">
+  <path data-p="luz" d="M160 -30 268 230H52Z" fill="var(--ambar)" />
+  <g transform="translate(112 112) rotate(-10)">
+    <g data-p="mascara">
+      <path d={cara} fill="currentColor" />
+      <path d="M-30 -14Q-19 -28 -8 -14M8 -14Q19 -28 30 -14" fill="none" stroke="var(--c-fondo)" stroke-width="6" stroke-linecap="round" />
+      <path data-p="boca" d={boca(1)} fill="var(--c-fondo)" />
+    </g>
+  </g>
+  <g transform="translate(212 118) rotate(10)">
+    <g data-p="mascara">
+      <path d={cara} fill="currentColor" />
+      <path d="M-30 -20Q-19 -8 -8 -20M8 -20Q19 -8 30 -20" fill="none" stroke="var(--c-fondo)" stroke-width="6" stroke-linecap="round" />
+      <path data-p="boca" d={boca(-1)} fill="var(--c-fondo)" />
+    </g>
+  </g>
+</svg>

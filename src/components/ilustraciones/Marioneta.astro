@@ -1,0 +1,36 @@
+---
+import { marioneta, poseBase } from '../../lib/figuras.ts';
+const m = marioneta(poseBase);
+---
+<svg viewBox="0 0 320 460" aria-hidden="true" data-figura="marioneta">
+  <path data-p="hilos" d={m.hilos} fill="none" stroke="currentColor" stroke-width="1.5" />
+  <g data-p="cruz" transform={m.cruz} fill="currentColor">
+    <rect x="-112" y="-6" width="224" height="12" rx="6" />
+    <rect x="-7" y="-34" width="14" height="60" rx="7" />
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round">
+    <path data-p="piernaI" d={m.piernaI} />
+    <path data-p="piernaD" d={m.piernaD} />
+  </g>
+  <g fill="currentColor">
+    <path data-p="pieI" transform={m.pieI} d="M8 9H-24Q-24 -9 -2 -9H8Z" />
+    <path data-p="pieD" transform={m.pieD} d="M-8 9H24Q24 -9 2 -9H-8Z" />
+  </g>
+  <g fill="none" stroke="var(--hueso)" stroke-width="13" stroke-linecap="round">
+    <path data-p="brazoI" d={m.brazoI} />
+    <path data-p="brazoD" d={m.brazoD} />
+  </g>
+  <g data-p="cuerpo" transform={m.cuerpo}>
+    <path d="M0 -58 62 82H-62Z" fill="currentColor" />
+    <path d="M0 -10 26 82H-26Z" fill="var(--ambar-luz)" />
+    <g data-p="cabeza" transform={m.cabeza}>
+      <circle cy="-82" r="36" fill="var(--hueso)" />
+      <path d="M-34 -98 0 -164 34 -98Q0 -112 -34 -98Z" fill="currentColor" />
+      <circle cy="-166" r="8" fill="var(--hueso)" />
+      <circle cx="-13" cy="-84" r="4.5" fill="#111" /><circle cx="13" cy="-84" r="4.5" fill="#111" />
+      <path d="M-13 -68Q0 -54 13 -68" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" />
+    </g>
+  </g>
+  <circle data-p="manoI" transform={m.manoI} r="12" fill="var(--hueso)" />
+  <circle data-p="manoD" transform={m.manoD} r="12" fill="var(--hueso)" />
+</svg>

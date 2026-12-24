@@ -1,0 +1,106 @@
+---
+import interTight from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
+import instrument from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+import Simbolo from '../components/Simbolo.astro';
+import { contacto, lugar, whatsapp } from '../data/nikaia.ts';
+import { temaInicial } from '../lib/tema.mjs';
+import '../styles/global.css';
+
+interface Props { titulo: string; descripcion: string; indexar?: boolean }
+const { titulo, descripcion, indexar = true } = Astro.props;
+const canonica = new URL(Astro.url.pathname, Astro.site).href;
+const imagen = new URL('/og.png', Astro.site).href;
+const ficha = {
+  '@context': 'https://schema.org',
+  '@type': 'PerformingGroup',
+  name: 'Nikaia Producciones',
+  url: Astro.site?.href,
+  logo: new URL('/icono.svg', Astro.site).href,
+  email: contacto.correo,
+  telephone: `+${whatsapp.numero.replace('521', '52')}`,
+  address: { '@type': 'PostalAddress', streetAddress: lugar.calle, addressLocality: 'Xalapa', addressRegion: 'Veracruz', addressCountry: 'MX' },
+  sameAs: [contacto.facebook, contacto.instagram],
+};
+const secciones = [
+  ['/#espectaculos', 'Espectáculos'],
+  ['/#talleres', 'Talleres'],
+  ['/#a-la-medida', 'A la medida'],
+  ['/#contacto', 'Contacto'],
+];
+---
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {indexar ? <link rel="canonical" href={canonica} /> : <meta name="robots" content="noindex" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF8F4" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111" />
+    <link rel="icon" href="/icono.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={interTight} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={instrument} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagen} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline set:html={temaInicial} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ficha)} />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="barra">
+      <a class="barra-marca" href="/" aria-label="Nikaia Producciones, inicio"><Simbolo /></a>
+      <nav aria-label="Secciones">
+        {secciones.map(([href, texto]) => <a href={href}>{texto}</a>)}
+      </nav>
+      <button class="tema" type="button" data-tema-boton hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg>
+        <span class="oculto" data-tema-texto>Cambiar tema</span>
+      </button>
+    </header>
+    <main id="contenido"><slot /></main>
+    <footer class="pie">
+      <p>Nikaia Producciones, Xalapa, Veracruz</p>
+      <p>
+        <a href={contacto.facebook} rel="noopener">Facebook</a>
+        <a href={contacto.instagram} rel="noopener">Instagram</a>
+        <a href={`mailto:${contacto.correo}`}>Correo</a>
+      </p>
+    </footer>
+    <script>
+      const boton = document.querySelector<HTMLButtonElement>('[data-tema-boton]');
+      const texto = document.querySelector('[data-tema-texto]');
+      const sistema = matchMedia('(prefers-color-scheme: dark)');
+      const raiz = document.documentElement;
+      const delSistema = () => (sistema.matches ? 'oscuro' : 'claro');
+      const actual = () => raiz.dataset.tema ?? delSistema();
+      const rotular = () => {
+        if (texto) texto.textContent = actual() === 'oscuro' ? 'Usar tema claro' : 'Usar tema oscuro';
+      };
+      boton?.addEventListener('click', () => {
+        const nuevo = actual() === 'oscuro' ? 'claro' : 'oscuro';
+        // Si coincide con el sistema, se borra la elección y la página vuelve a seguirlo.
+        const sigueSistema = nuevo === delSistema();
+        if (sigueSistema) delete raiz.dataset.tema;
+        else raiz.dataset.tema = nuevo;
+        try {
+          if (sigueSistema) localStorage.removeItem('tema');
+          else localStorage.setItem('tema', nuevo);
+        } catch {}
+        rotular();
+      });
+      sistema.addEventListener('change', rotular);
+      rotular();
+      if (boton) boton.hidden = false;
+    </script>
+  </body>
+</html>
