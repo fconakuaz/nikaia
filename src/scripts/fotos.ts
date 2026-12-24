@@ -1,11 +1,9 @@
 import 'img-auto-parallax/define';
-import { crearInclinacion, lecturaUtil } from '../lib/inclinacion.ts';
+import { alInclinar, tactil } from './sensor.ts';
 
 type Capa = HTMLElement & { setPointer: (x: number | null, y?: number) => void };
-type ConPermiso = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
 
 const capas = new Set<Capa>();
-const tactil = matchMedia('(any-pointer: coarse)').matches && navigator.maxTouchPoints > 0;
 // Las fotos se ven más chicas en el celular, así que ahí el movimiento es más amplio.
 const fuerza = tactil ? '0.05' : '0.028';
 let conInclinacion = false;
@@ -58,40 +56,17 @@ export function darProfundidad() {
     { rootMargin: '150px' },
   );
   document.querySelectorAll<HTMLElement>('[data-profundidad]').forEach((m) => ojo.observe(m));
-  if (tactil && 'DeviceOrientationEvent' in window) prepararInclinacion();
+  alInclinar(moverFotos);
 }
 
 /** Mientras no llegue una lectura real del sensor, las fotos siguen moviéndose al deslizar. */
-function escuchar() {
-  const inclinar = crearInclinacion();
-  addEventListener('deviceorientation', (e) => {
-    if (!lecturaUtil(e)) return;
-    if (!conInclinacion) {
-      conInclinacion = true;
-      document.querySelector<HTMLElement>('[data-inclinar]')?.setAttribute('hidden', '');
-      for (const capa of capas) {
-        capa.setAttribute('trigger', 'manual');
-        capa.setAttribute('smoothing', '90');
-      }
+function moverFotos(x: number, y: number) {
+  if (!conInclinacion) {
+    conInclinacion = true;
+    for (const capa of capas) {
+      capa.setAttribute('trigger', 'manual');
+      capa.setAttribute('smoothing', '90');
     }
-    const [x, y] = inclinar(e, screen.orientation?.angle ?? 0, performance.now());
-    for (const capa of capas) capa.setPointer(x, y);
-  });
-}
-
-function prepararInclinacion() {
-  escuchar();
-  const { requestPermission } = DeviceOrientationEvent as ConPermiso;
-  const boton = document.querySelector<HTMLButtonElement>('[data-inclinar]');
-  if (typeof requestPermission !== 'function' || !boton) return;
-  // Algunos navegadores mandan lecturas sin pedir nada. iPhone, y Chrome cuando está en "Preguntar",
-  // solo después de un toque: si no llega ninguna, se ofrece un botón en lugar de pedirlo de golpe.
-  setTimeout(() => {
-    boton.hidden = conInclinacion;
-  }, 1500);
-  boton.addEventListener('click', async () => {
-    const respuesta = await requestPermission.call(DeviceOrientationEvent).catch(() => 'denied');
-    // Si cerró la pregunta sin contestar, el botón se queda por si quiere intentarlo de nuevo.
-    boton.hidden = respuesta !== 'prompt' && respuesta !== 'default';
-  });
+  }
+  for (const capa of capas) capa.setPointer(x, y);
 }

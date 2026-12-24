@@ -2,29 +2,32 @@
 // y el navegador para moverla, así la página se ve completa aunque no haya JavaScript.
 const n = (v: number) => Math.round(v * 10) / 10;
 
-export const poseBase = { x: 0, y: 0, giro: 0, manoI: 0, manoD: 0, pieI: 0, pieD: 0 };
+export const poseBase = { x: 0, y: 0, giro: 0, manoI: 0, manoD: 0, pieI: 0, pieD: 0, balanceo: 0, arrastre: 0 };
 export type Pose = typeof poseBase;
 
-/** Marioneta: la cruz manda y los hilos siguen a manos, cabeza y pies. */
+/**
+ * Marioneta: la cruz manda y los hilos siguen a manos, cabeza y pies.
+ * `balanceo` mece el cuerpo bajo la cruz, y `arrastre` es lo que se atrasan manos y pies.
+ */
 export function marioneta(p: Pose) {
   const cruz = { x: 160 + p.x, y: 58 + p.y };
   const rad = (p.giro * Math.PI) / 180;
   const punta = (largo: number) => ({ x: cruz.x + largo * Math.cos(rad), y: cruz.y + largo * Math.sin(rad) });
-  const cuerpo = { x: 160 + p.x * 0.6, y: 262 + p.y };
+  const cuerpo = { x: 160 + p.x * 0.6 + p.balanceo, y: 262 + p.y };
   const izq = punta(-104);
   const der = punta(104);
   // Al inclinar la cruz, una mano baja y la otra sube.
-  const manoI = { x: cuerpo.x - 88, y: cuerpo.y + 34 + (izq.y - cruz.y) * 0.9 - p.manoI };
-  const manoD = { x: cuerpo.x + 88, y: cuerpo.y + 34 + (der.y - cruz.y) * 0.9 - p.manoD };
-  const pieI = { x: cuerpo.x - 30 - p.pieI * 0.35, y: cuerpo.y + 160 - p.pieI };
-  const pieD = { x: cuerpo.x + 30 + p.pieD * 0.35, y: cuerpo.y + 160 - p.pieD };
+  const manoI = { x: cuerpo.x - 88 + p.arrastre * 0.5, y: cuerpo.y + 34 + (izq.y - cruz.y) * 0.9 - p.manoI };
+  const manoD = { x: cuerpo.x + 88 + p.arrastre * 0.5, y: cuerpo.y + 34 + (der.y - cruz.y) * 0.9 - p.manoD };
+  const pieI = { x: cuerpo.x - 30 - p.pieI * 0.35 + p.arrastre, y: cuerpo.y + 160 - p.pieI };
+  const pieD = { x: cuerpo.x + 30 + p.pieD * 0.35 + p.arrastre, y: cuerpo.y + 160 - p.pieD };
   const linea = (a: { x: number; y: number }, b: { x: number; y: number }) => `M${n(a.x)} ${n(a.y)}L${n(b.x)} ${n(b.y)}`;
   const curva = (x: number, y: number, cx: number, cy: number, b: { x: number; y: number }) =>
     `M${n(x)} ${n(y)}Q${n(cx)} ${n(cy)} ${n(b.x)} ${n(b.y)}`;
   return {
     cruz: `translate(${n(cruz.x)} ${n(cruz.y)}) rotate(${n(p.giro)})`,
-    cuerpo: `translate(${n(cuerpo.x)} ${n(cuerpo.y)}) rotate(${n(p.x * 0.12)})`,
-    cabeza: `rotate(${n(p.giro * 0.7)} 0 -60)`,
+    cuerpo: `translate(${n(cuerpo.x)} ${n(cuerpo.y)}) rotate(${n(p.x * 0.12 - p.balanceo * 0.22)})`,
+    cabeza: `rotate(${n(p.giro * 0.7 + p.balanceo * 0.3)} 0 -60)`,
     hilos: [
       linea(izq, manoI),
       linea(der, manoD),
