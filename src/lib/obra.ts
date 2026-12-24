@@ -23,9 +23,11 @@ export type Guante = {
 export type Luna = { x: number; y: number; giro: number; luz: number; hilo: number; mano: number };
 
 export const BARANDA = 412;
+/** Altura del cuello de cada títere, desde la muñeca. */
+export const CUELLO = { conejo: -112, monstruo: -138 };
 export const COLGADA = { x: 320, y: 108 };
 
-const base: Guante = { x: 0, y: 0, giro: 0, estira: 1, cabeza: 0, mira: 0, alza: 0, gesto: 1, brazoI: 28, brazoD: 28, orejas: 0, ojos: 1 };
+export const base: Guante = { x: 0, y: 0, giro: 0, estira: 1, cabeza: 0, mira: 0, alza: 0, gesto: 1, brazoI: 28, brazoD: 28, orejas: 0, ojos: 1 };
 
 /** Escena fija: es la que se ve sin animación o con menos movimiento. */
 export const escenaFija = {
@@ -78,3 +80,14 @@ export function luna(l: Luna, c: Guante, vaiven = 0) {
     hilo: `M320 0L${n(mezcla(320, cx, l.hilo))} ${n((cy - 30) * l.hilo)}`,
   };
 }
+
+/** Los mismos títeres se asoman detrás del formulario, con el sobre entre los dos. */
+export const escenaCarta = {
+  conejo: { ...base, x: 118, y: 66, giro: 2, cabeza: 3, brazoI: 24, brazoD: 100 } as Guante,
+  monstruo: { ...base, x: 366, y: 74, giro: -2, cabeza: -3, brazoI: 82, brazoD: 26 } as Guante,
+};
+
+type Titere = 'conejo' | 'monstruo';
+/** Todo lo que hay que escribir en el SVG para dejar a un títere en su pose. */
+export const piezasGuante = (p: Guante, quien: Titere) =>
+  Object.entries({ ...guante(p, CUELLO[quien]), boca: quien === 'conejo' ? bocaGuante(p.gesto, 11, -20) : bocaGuante(p.gesto, 30, -22) });

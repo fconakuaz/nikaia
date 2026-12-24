@@ -1,0 +1,27 @@
+---
+// Conejo, títere de mano. `parte` es el prefijo con el que la animación encuentra cada pieza.
+import { bocaGuante, CUELLO, guante, type Guante } from '../../lib/obra.ts';
+interface Props { parte: string; pose: Guante }
+const { parte, pose } = Astro.props;
+const t = guante(pose, CUELLO.conejo);
+---
+<g data-o={`${parte}.raiz`} transform={t.raiz}>
+  <path d="M-32 -112Q-46 -20 -74 190H74Q46 -20 32 -112Z" fill="var(--hueso)" />
+  <path d="M-19 -60Q-26 40 -34 190M19 -60Q26 40 34 190" fill="none" stroke="#bdb8ae" stroke-width="3" stroke-linecap="round" />
+  <circle cy="-46" r="5.5" fill="#111111" /><circle cy="-16" r="5.5" fill="#111111" />
+  <g data-o={`${parte}.cabeza`} transform={t.cabeza}>
+    <g transform="translate(-19 -78)"><g data-o={`${parte}.orejaI`} transform={t.orejaI}><path d="M-13 14Q-22 -50 -2 -84Q19 -50 14 14Z" fill="var(--hueso)" /><path d="M-6 6Q-11 -38 -1 -62Q10 -38 7 6Z" fill="var(--ambar)" /></g></g>
+    <g transform="translate(19 -78)"><g data-o={`${parte}.orejaD`} transform={t.orejaD}><path d="M13 14Q22 -50 2 -84Q-19 -50 -14 14Z" fill="var(--hueso)" /><path d="M6 6Q11 -38 1 -62Q-10 -38 -7 6Z" fill="var(--ambar)" /></g></g>
+    <ellipse cy="-42" rx="47" ry="43" fill="var(--hueso)" />
+    <g data-o={`${parte}.cara`} transform={t.cara}>
+      <g transform="translate(-17 -48)"><g data-o={`${parte}.ojos`} transform={t.ojos}><circle data-o={`${parte}.pupilas`} transform={t.pupilas} r="6.5" fill="#111111" /></g></g>
+      <g transform="translate(17 -48)"><g data-o={`${parte}.ojos`} transform={t.ojos}><circle data-o={`${parte}.pupilas`} transform={t.pupilas} r="6.5" fill="#111111" /></g></g>
+      <path d="M-7 -37H7L0 -29Z" fill="var(--ambar)" stroke="var(--ambar)" stroke-width="3" stroke-linejoin="round" />
+      <path data-o={`${parte}.boca`} d={bocaGuante(pose.gesto, 11, -20)} fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <path d="M-36 -10Q0 10 36 -10L40 8Q0 28 -40 8Z" fill="var(--ambar)" />
+    <path d="M12 12 32 8 38 46 20 50Z" fill="var(--ambar-sombra)" />
+  </g>
+  <g transform="translate(-30 -92)"><g data-o={`${parte}.brazoI`} transform={t.brazoI}><path d="M-12 -5Q-19 28 -19 48H19Q17 24 13 -5Q0 -14 -12 -5Z" fill="var(--hueso)" stroke="#bdb8ae" stroke-width="2.5" /><path d="M-16 47Q-19 70 0 71Q19 70 16 47Z" fill="var(--ambar)" /></g></g>
+  <g transform="translate(30 -92)"><g data-o={`${parte}.brazoD`} transform={t.brazoD}><path d="M12 -5Q19 28 19 48H-19Q-17 24 -13 -5Q0 -14 12 -5Z" fill="var(--hueso)" stroke="#bdb8ae" stroke-width="2.5" /><path d="M16 47Q19 70 0 71Q-19 70 -16 47Z" fill="var(--ambar)" /></g></g>
+</g>

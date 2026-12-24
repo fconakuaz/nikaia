@@ -1,36 +1,54 @@
 ---
 import { whatsapp } from '../data/nikaia.ts';
 import { intereses } from '../lib/contacto.ts';
+import Carta from './ilustraciones/Carta.astro';
 import Simbolo from './Simbolo.astro';
+
+// Lo que ayuda a responder rápido cambia según lo que le interesa a la persona.
+const ayudaFuncion = 'Si es para una función, dinos la fecha, el lugar y cuántas personas esperas.';
+const ayudas: Partial<Record<(typeof intereses)[number], string>> = {
+  'Función de títeres o teatro': 'Dinos la fecha, el lugar y cuántas personas esperas.',
+  'Clases de pintura y dibujo': 'Dinos para quién es la clase, su edad y qué día le queda.',
+  'Taller de teatro y cuentacuentos': 'Dinos para quién es el taller y su edad.',
+  'Talleres en familia': 'Dinos cuántas personas irían y sus edades.',
+  'Títeres a la medida': 'Dinos cómo imaginas a tu personaje y para cuándo lo necesitas.',
+  Otro: 'Cuéntanos qué tienes en mente.',
+};
 ---
+<div class="carta">
+<Carta />
 <form class="formulario" method="post" action="/api/contacto" data-contacto data-whatsapp={whatsapp.numero}>
-  <div class="campo">
+  <div class="ancho aviso" role="status" tabindex="-1" data-aviso hidden>
+    <Simbolo />
+    <p data-aviso-texto></p>
+    <a class="boton" data-aviso-liga rel="noopener" hidden>Mandarlo por WhatsApp</a>
+  </div>
+  <fieldset class="campo ancho" id="interes" role="radiogroup" aria-describedby="interes-error">
+    <legend>Me interesa</legend>
+    <div class="opciones">
+      {intereses.map((i) => <label class="opcion"><input type="radio" name="interes" value={i} required data-ayuda={ayudas[i]} /><span>{i}</span></label>)}
+    </div>
+    <p class="error" id="interes-error"></p>
+  </fieldset>
+  <div class="campo ancho">
     <label for="nombre">Nombre</label>
-    <input id="nombre" name="nombre" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="nombre-error" />
+    <input id="nombre" name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" required minlength="2" maxlength="80" aria-describedby="nombre-error" />
     <p class="error" id="nombre-error"></p>
   </div>
   <div class="campo">
     <label for="correo">Correo</label>
-    <input id="correo" name="correo" type="email" autocomplete="email" required maxlength="160" aria-describedby="correo-error" />
+    <input id="correo" name="correo" type="email" autocomplete="email" enterkeyhint="next" required maxlength="160" aria-describedby="correo-error" />
     <p class="error" id="correo-error"></p>
   </div>
   <div class="campo">
     <label for="telefono">Teléfono <span>(opcional)</span></label>
-    <input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="25" aria-describedby="telefono-error" />
+    <input id="telefono" name="telefono" type="tel" autocomplete="tel" enterkeyhint="next" maxlength="25" aria-describedby="telefono-error" />
     <p class="error" id="telefono-error"></p>
-  </div>
-  <div class="campo">
-    <label for="interes">Me interesa</label>
-    <select id="interes" name="interes" required aria-describedby="interes-error">
-      <option value="">Elige una opción</option>
-      {intereses.map((i) => <option>{i}</option>)}
-    </select>
-    <p class="error" id="interes-error"></p>
   </div>
   <div class="campo ancho">
     <label for="mensaje">Mensaje</label>
-    <textarea id="mensaje" name="mensaje" rows="5" required minlength="10" maxlength="2000" aria-describedby="mensaje-ayuda mensaje-error"></textarea>
-    <p class="ayuda" id="mensaje-ayuda">Si es para una función, dinos la fecha, el lugar y cuántas personas esperas.</p>
+    <textarea id="mensaje" name="mensaje" rows="4" required minlength="10" maxlength="2000" aria-describedby="mensaje-ayuda mensaje-error"></textarea>
+    <p class="ayuda" id="mensaje-ayuda" data-ayuda-mensaje>{ayudaFuncion}</p>
     <p class="error" id="mensaje-error"></p>
   </div>
   <div class="trampa" aria-hidden="true">
@@ -38,16 +56,12 @@ import Simbolo from './Simbolo.astro';
     <input id="sitio" name="sitio" tabindex="-1" autocomplete="off" />
   </div>
   <div class="ancho envio">
-    <button class="boton" type="submit">Enviar mensaje</button>
+    <button class="boton boton-enviar" type="submit"><span data-boton-texto>Enviar mensaje</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></button>
     <p class="ayuda">Usamos tus datos solo para responderte.</p>
     <noscript><p class="ayuda">Tu navegador tiene JavaScript apagado y el formulario lo necesita para frenar bots. Escríbenos por WhatsApp.</p></noscript>
   </div>
-  <div class="ancho aviso" role="status" tabindex="-1" data-aviso hidden>
-    <Simbolo />
-    <p data-aviso-texto></p>
-    <a class="boton" data-aviso-liga rel="noopener" hidden>Mandarlo por WhatsApp</a>
-  </div>
 </form>
+</div>
 
 <script>
   const formulario = document.querySelector<HTMLFormElement>('[data-contacto]');
@@ -56,7 +70,12 @@ import Simbolo from './Simbolo.astro';
     const aviso = formulario.querySelector<HTMLElement>('[data-aviso]')!;
     const avisoTexto = aviso.querySelector<HTMLElement>('[data-aviso-texto]')!;
     const liga = aviso.querySelector<HTMLAnchorElement>('[data-aviso-liga]')!;
-    const campos = ['nombre', 'correo', 'telefono', 'interes', 'mensaje'];
+    const rotulo = boton.querySelector<HTMLElement>('[data-boton-texto]')!;
+    const ayudaMensaje = formulario.querySelector<HTMLElement>('[data-ayuda-mensaje]')!;
+    const ayudaInicial = ayudaMensaje.textContent;
+    const campos = ['interes', 'nombre', 'correo', 'telefono', 'mensaje'];
+    // Los títeres del formulario reaccionan a lo que pasa aquí.
+    const avisar = (estado: string) => formulario.dispatchEvent(new CustomEvent('carta', { detail: estado }));
 
     // Reto contra bots: se pide y se resuelve en cuanto alguien toca el formulario.
     type Listo = { respuesta: string; desde: number };
@@ -92,8 +111,8 @@ import Simbolo from './Simbolo.astro';
     formulario.addEventListener('focusin', () => void pedirReto().catch(() => {}), { once: true });
     formulario.noValidate = true;
 
-    const control = (n: string) =>
-      formulario.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    const control = (n: string) => document.getElementById(n) as HTMLInputElement | HTMLTextAreaElement | HTMLFieldSetElement;
+    const valor = (n: string) => String(new FormData(formulario).get(n) ?? '').trim();
 
     const marcar = (nombre: string, texto: string) => {
       document.getElementById(`${nombre}-error`)!.textContent = texto;
@@ -102,12 +121,13 @@ import Simbolo from './Simbolo.astro';
     };
 
     const pista = (nombre: string) => {
-      const { validity: v, value } = control(nombre);
-      if (nombre === 'interes') return v.valueMissing ? 'Elige una opción.' : '';
-      if (nombre === 'nombre') return value.trim().length < 2 ? 'Escribe tu nombre.' : '';
+      const { validity: v } = control(nombre);
+      const value = valor(nombre);
+      if (nombre === 'interes') return value ? '' : 'Elige una opción.';
+      if (nombre === 'nombre') return value.length < 2 ? 'Escribe tu nombre.' : '';
       if (nombre === 'correo') return v.valueMissing || v.typeMismatch ? 'Revisa el correo, por ejemplo ana@correo.com.' : '';
-      if (nombre === 'telefono') return value.trim() && !/^[+()\d\s.\-]{8,25}$/.test(value.trim()) ? 'Escribe solo números, con lada.' : '';
-      return value.trim().length < 10 ? 'Cuéntanos un poco más, en 10 caracteres o más.' : '';
+      if (nombre === 'telefono') return value && !/^[+()\d\s.\-]{8,25}$/.test(value) ? 'Escribe solo números, con lada.' : '';
+      return value.length < 10 ? 'Cuéntanos un poco más, en 10 caracteres o más.' : '';
     };
 
     const mostrar = (tipo: 'bien' | 'mal', texto: string, conWhatsapp = false) => {
@@ -115,23 +135,41 @@ import Simbolo from './Simbolo.astro';
       avisoTexto.textContent = texto;
       liga.hidden = !conWhatsapp;
       if (conWhatsapp) {
-        const cuerpo = `Hola, soy ${control('nombre').value.trim()}. ${control('interes').value}: ${control('mensaje').value.trim()}`;
+        const cuerpo = `Hola, soy ${valor('nombre')}. ${valor('interes')}: ${valor('mensaje')}`;
         liga.href = `https://wa.me/${formulario.dataset.whatsapp}?text=${encodeURIComponent(cuerpo)}`;
       }
+      // El resultado sale arriba, junto a los títeres, para que se vea completo también en el celular.
       aviso.hidden = false;
-      aviso.focus();
+      aviso.focus({ preventScroll: true });
+      formulario.parentElement!.scrollIntoView();
+      avisar(tipo);
     };
 
     const enfocarError = () => {
       const malo = campos.find((c) => control(c).hasAttribute('aria-invalid'));
-      if (malo) control(malo).focus();
+      if (malo) (malo === 'interes' ? control(malo).querySelector('input')! : control(malo)).focus();
+      avisar('falta');
     };
 
     for (const c of campos) {
       control(c).addEventListener('input', () => {
         if (control(c).hasAttribute('aria-invalid')) marcar(c, pista(c));
+        avisar('escribe');
       });
     }
+    const ponerAyuda = () => {
+      ayudaMensaje.textContent = formulario.querySelector<HTMLInputElement>('[name=interes]:checked')?.dataset.ayuda ?? ayudaInicial;
+    };
+    control('interes').addEventListener('change', ponerAyuda);
+    // Enciende la estrella de cada dato que ya está completo.
+    const estrellas = document.querySelectorAll<SVGElement>('[data-estrella]');
+    const encender = () => estrellas.forEach((e) => e.toggleAttribute('data-lista', !pista(e.dataset.estrella!)));
+    formulario.addEventListener('input', encender);
+    formulario.addEventListener('reset', () => setTimeout(() => {
+      encender();
+      ponerAyuda();
+    }));
+    encender();
 
     formulario.addEventListener('submit', async (evento) => {
       evento.preventDefault();
@@ -142,7 +180,8 @@ import Simbolo from './Simbolo.astro';
 
       const datos = new FormData(formulario);
       boton.disabled = true;
-      boton.textContent = 'Enviando…';
+      rotulo.textContent = 'Enviando…';
+      avisar('envia');
       try {
         datos.set('reto', await retoListo());
         const r = await fetch(formulario.action, { method: 'POST', body: datos, headers: { Accept: 'application/json' } });
@@ -162,7 +201,7 @@ import Simbolo from './Simbolo.astro';
         mostrar('mal', 'La conexión falló y tu mensaje no se envió. Lo que escribiste sigue aquí.', true);
       } finally {
         boton.disabled = false;
-        boton.textContent = 'Enviar mensaje';
+        rotulo.textContent = 'Enviar mensaje';
       }
     });
   }
