@@ -1,0 +1,132 @@
+---
+import abejas from '../assets/fotos/funcion-abejas.jpg';
+import kimono from '../assets/fotos/funcion-kimono.jpg';
+import lobo from '../assets/fotos/funcion-lobo.jpg';
+import mesa from '../assets/fotos/funcion-mesa.jpg';
+import noche from '../assets/fotos/funcion-noche.jpg';
+import patio from '../assets/fotos/funcion-patio.jpg';
+import aretes from '../assets/fotos/familia-aretes.jpg';
+import bisuteria from '../assets/fotos/familia-bisuteria.jpg';
+import munecas from '../assets/fotos/familia-munecas.jpg';
+import pinturaMesa from '../assets/fotos/pintura-mesa.jpg';
+import pinturaNoche from '../assets/fotos/pintura-noche.jpg';
+import salon from '../assets/fotos/salon-teatro.jpg';
+import gato from '../assets/fotos/titere-gato.jpg';
+import unicornio from '../assets/fotos/titere-unicornio.jpg';
+import FormularioContacto from '../components/FormularioContacto.astro';
+import Foto from '../components/Foto.astro';
+import Logo from '../components/Logo.astro';
+import Base from '../layouts/Base.astro';
+import { contacto, lugar, semana, talleresFamiliares, whatsapp } from '../data/nikaia.ts';
+
+const fotosTaller = {
+  pintura: [
+    { src: pinturaMesa, alt: 'Mesa de clase llena de paletas, pinceles y pinturas a medio terminar' },
+    { src: pinturaNoche, alt: 'Cuaderno con una noche estrellada sobre un campo amarillo con flores' },
+  ],
+  teatro: [{ src: salon, alt: 'Salón del taller de teatro con piso de colores y ventanas' }],
+  familia: [
+    { src: munecas, alt: 'Dos muñecas de tela con trenzas y falda de colores' },
+    { src: bisuteria, alt: 'Manos ensartando cuentas para hacer pulseras' },
+    { src: aretes, alt: 'Pulsera y aretes de calaveritas con cuentas naranjas' },
+  ],
+};
+const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una clase muestra de ${clase}.`);
+---
+<Base
+  titulo="Nikaia Producciones | Títeres, teatro y talleres de arte en Xalapa"
+  descripcion="Espectáculos de títeres y teatro, clases de pintura y dibujo, taller de teatro y cuentacuentos, talleres en familia y títeres a la medida en Xalapa, Veracruz."
+>
+  <section class="portada">
+    <Logo class="portada-logo" producciones />
+    <div class="portada-texto">
+      <h1>Títeres, teatro <em>y talleres de arte</em> en Xalapa</h1>
+      <p>Damos funciones para niñas, niños y familias. Por las tardes abrimos el taller para pintar, actuar y contar cuentos.</p>
+      <div class="acciones">
+        <a class="boton" href="#contacto">Pedir una función</a>
+        <a class="enlace" href="#talleres">Ver talleres y horarios</a>
+      </div>
+    </div>
+    <Foto class="portada-foto" src={lobo} alt="Dos titiriteros de Nikaia animan a un lobo y a un cerdito sobre una mesa negra" sizes="(min-width: 60rem) 54vw, 100vw" prioridad />
+  </section>
+
+  <section class="seccion" id="espectaculos" aria-labelledby="t-espectaculos">
+    <div class="encabezado">
+      <h2 id="t-espectaculos">Espectáculos <em>que caben en cualquier patio</em></h2>
+      <p>Llegamos con títeres, telón y sonido a escuelas, fiestas y espacios culturales. Cuéntanos qué celebras y te decimos qué función le queda.</p>
+    </div>
+    <div class="mosaico">
+      <figure class="m-ancha">
+        <Foto src={patio} alt="Dos titiriteros vestidos de negro mueven un títere de orejas redondas y otro verde de melena rubia en un patio escolar" sizes="(min-width: 60rem) 60vw, 100vw" />
+        <figcaption>Función en un patio escolar</figcaption>
+      </figure>
+      <figure class="m-alta">
+        <Foto src={kimono} alt="Actriz con kimono azul mueve dos títeres vestidos de kimono" sizes="(min-width: 60rem) 34vw, 50vw" />
+        <figcaption>Títeres de mesa en una fiesta</figcaption>
+      </figure>
+      <figure>
+        <Foto src={noche} alt="Una calavera y un personaje gris conversan en un teatrino iluminado de noche" sizes="(min-width: 60rem) 30vw, 50vw" />
+        <figcaption>Teatrino de noche</figcaption>
+      </figure>
+      <figure>
+        <Foto src={mesa} alt="Dos actores sostienen títeres grandes de una mujer y de un hombre con bigote" sizes="(min-width: 60rem) 30vw, 50vw" />
+        <figcaption>Teatro con actores y títeres</figcaption>
+      </figure>
+      <figure>
+        <Foto src={abejas} alt="Actriz con traje blanco mueve dos abejas de varilla" sizes="(min-width: 60rem) 30vw, 50vw" />
+        <figcaption>Abejas de varilla</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="seccion" id="talleres" aria-labelledby="t-talleres">
+    <div class="encabezado">
+      <h2 id="t-talleres">Talleres <em>para pintar, actuar y crear</em></h2>
+      <p>Son en {lugar.nombre}, con cupo limitado. Puedes agendar una clase muestra antes de inscribirte.</p>
+    </div>
+    {semana.map((t) => (
+      <article class="taller" id={t.id}>
+        <div class="taller-texto">
+          <p class="taller-dia">{t.dias}</p>
+          <h3>{t.nombre}</h3>
+          <p class="taller-dato">{t.horas}<br />{t.edad}</p>
+          <p>{t.texto}</p>
+          {t.id === 'familia' ? (
+            <>
+              <p class="taller-lista"><strong>Lo que hemos hecho:</strong> {talleresFamiliares.join(', ').toLowerCase()}.</p>
+              <a class="enlace" href={contacto.facebook} rel="noopener">Ver la próxima fecha en Facebook</a>
+            </>
+          ) : (
+            <a class="enlace" href={muestra(t.nombre.toLowerCase())} rel="noopener">Agendar clase muestra</a>
+          )}
+        </div>
+        <div class:list={['taller-fotos', `fotos-${fotosTaller[t.id].length}`]}>
+          {fotosTaller[t.id].map((f) => <Foto src={f.src} alt={f.alt} sizes="(min-width: 60rem) 30vw, 50vw" />)}
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="medida" id="a-la-medida" aria-labelledby="t-medida">
+    <Foto src={gato} alt="Títere de gato negro y blanco con ojos verdes" sizes="(min-width: 60rem) 30vw, 50vw" />
+    <div class="medida-texto">
+      <h2 id="t-medida">Títeres <em>a la medida</em></h2>
+      <p>Hacemos títeres sobre pedido. Mándanos una foto, un dibujo o la idea de tu personaje y lo platicamos.</p>
+      <a class="boton" href={whatsapp.liga('Hola, quiero un títere a la medida.')} rel="noopener">Contarnos tu idea por WhatsApp</a>
+    </div>
+    <Foto src={unicornio} alt="Títere de unicornio blanco con melena de estambre de colores" sizes="(min-width: 60rem) 30vw, 50vw" />
+  </section>
+
+  <section class="seccion contacto" id="contacto" aria-labelledby="t-contacto">
+    <div class="contacto-datos">
+      <h2 id="t-contacto">Escríbenos <em>y armamos la función</em></h2>
+      <dl>
+        <div><dt>WhatsApp</dt><dd><a href={whatsapp.liga('Hola, vi su página y quiero más información.')} rel="noopener">{whatsapp.visible}</a></dd></div>
+        <div><dt>Correo</dt><dd><a href={`mailto:${contacto.correo}`}>{contacto.correo}</a></dd></div>
+        <div><dt>Redes</dt><dd><a href={contacto.facebook} rel="noopener">Facebook</a><br /><a href={contacto.instagram} rel="noopener">Instagram</a></dd></div>
+        <div><dt>Talleres</dt><dd>{lugar.nombre}<br />{lugar.calle}<br />{lugar.referencia}<br /><a href={lugar.mapa} rel="noopener">Abrir en el mapa</a></dd></div>
+      </dl>
+    </div>
+    <FormularioContacto />
+  </section>
+</Base>

@@ -1,0 +1,136 @@
+---
+import { whatsapp } from '../data/nikaia.ts';
+import { intereses } from '../lib/contacto.ts';
+import Simbolo from './Simbolo.astro';
+---
+<form class="formulario" method="post" action="/api/contacto" data-contacto data-whatsapp={whatsapp.numero}>
+  <div class="campo">
+    <label for="nombre">Nombre</label>
+    <input id="nombre" name="nombre" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="nombre-error" />
+    <p class="error" id="nombre-error"></p>
+  </div>
+  <div class="campo">
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" autocomplete="email" required maxlength="160" aria-describedby="correo-error" />
+    <p class="error" id="correo-error"></p>
+  </div>
+  <div class="campo">
+    <label for="telefono">Teléfono <span>(opcional)</span></label>
+    <input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="25" aria-describedby="telefono-error" />
+    <p class="error" id="telefono-error"></p>
+  </div>
+  <div class="campo">
+    <label for="interes">Me interesa</label>
+    <select id="interes" name="interes" required aria-describedby="interes-error">
+      <option value="">Elige una opción</option>
+      {intereses.map((i) => <option>{i}</option>)}
+    </select>
+    <p class="error" id="interes-error"></p>
+  </div>
+  <div class="campo ancho">
+    <label for="mensaje">Mensaje</label>
+    <textarea id="mensaje" name="mensaje" rows="5" required minlength="10" maxlength="2000" aria-describedby="mensaje-ayuda mensaje-error"></textarea>
+    <p class="ayuda" id="mensaje-ayuda">Si es para una función, dinos la fecha, el lugar y cuántas personas esperas.</p>
+    <p class="error" id="mensaje-error"></p>
+  </div>
+  <div class="trampa" aria-hidden="true">
+    <label for="sitio">Deja este campo vacío</label>
+    <input id="sitio" name="sitio" tabindex="-1" autocomplete="off" />
+  </div>
+  <div class="ancho envio">
+    <button class="boton" type="submit">Enviar mensaje</button>
+    <p class="ayuda">Usamos tus datos solo para responderte.</p>
+  </div>
+  <div class="ancho aviso" role="status" tabindex="-1" data-aviso hidden>
+    <Simbolo />
+    <p data-aviso-texto></p>
+    <a class="boton" data-aviso-liga rel="noopener" hidden>Mandarlo por WhatsApp</a>
+  </div>
+</form>
+
+<script>
+  const formulario = document.querySelector<HTMLFormElement>('[data-contacto]');
+  if (formulario) {
+    const boton = formulario.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const aviso = formulario.querySelector<HTMLElement>('[data-aviso]')!;
+    const avisoTexto = aviso.querySelector<HTMLElement>('[data-aviso-texto]')!;
+    const liga = aviso.querySelector<HTMLAnchorElement>('[data-aviso-liga]')!;
+    const campos = ['nombre', 'correo', 'telefono', 'interes', 'mensaje'];
+    const inicio = performance.now();
+    formulario.noValidate = true;
+
+    const control = (n: string) =>
+      formulario.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+    const marcar = (nombre: string, texto: string) => {
+      document.getElementById(`${nombre}-error`)!.textContent = texto;
+      if (texto) control(nombre).setAttribute('aria-invalid', 'true');
+      else control(nombre).removeAttribute('aria-invalid');
+    };
+
+    const pista = (nombre: string) => {
+      const { validity: v, value } = control(nombre);
+      if (nombre === 'interes') return v.valueMissing ? 'Elige una opción.' : '';
+      if (nombre === 'nombre') return value.trim().length < 2 ? 'Escribe tu nombre.' : '';
+      if (nombre === 'correo') return v.valueMissing || v.typeMismatch ? 'Revisa el correo, por ejemplo ana@correo.com.' : '';
+      if (nombre === 'telefono') return value.trim() && !/^[+()\d\s.\-]{8,25}$/.test(value.trim()) ? 'Escribe solo números, con lada.' : '';
+      return value.trim().length < 10 ? 'Cuéntanos un poco más, en 10 caracteres o más.' : '';
+    };
+
+    const mostrar = (tipo: 'bien' | 'mal', texto: string, conWhatsapp = false) => {
+      aviso.dataset.tipo = tipo;
+      avisoTexto.textContent = texto;
+      liga.hidden = !conWhatsapp;
+      if (conWhatsapp) {
+        const cuerpo = `Hola, soy ${control('nombre').value.trim()}. ${control('interes').value}: ${control('mensaje').value.trim()}`;
+        liga.href = `https://wa.me/${formulario.dataset.whatsapp}?text=${encodeURIComponent(cuerpo)}`;
+      }
+      aviso.hidden = false;
+      aviso.focus();
+    };
+
+    const enfocarError = () => {
+      const malo = campos.find((c) => control(c).hasAttribute('aria-invalid'));
+      if (malo) control(malo).focus();
+    };
+
+    for (const c of campos) {
+      control(c).addEventListener('input', () => {
+        if (control(c).hasAttribute('aria-invalid')) marcar(c, pista(c));
+      });
+    }
+
+    formulario.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      if (boton.disabled) return;
+      aviso.hidden = true;
+      for (const c of campos) marcar(c, pista(c));
+      if (formulario.querySelector('[aria-invalid]')) return enfocarError();
+
+      const datos = new FormData(formulario);
+      datos.set('ms', String(Math.round(performance.now() - inicio)));
+      boton.disabled = true;
+      boton.textContent = 'Enviando…';
+      try {
+        const r = await fetch(formulario.action, { method: 'POST', body: datos, headers: { Accept: 'application/json' } });
+        const cuerpo = await r.json().catch(() => ({}));
+        if (r.ok && cuerpo.ok === true) {
+          formulario.reset();
+          mostrar('bien', 'Tu mensaje ya salió. Te respondemos al correo que nos dejaste.');
+        } else if (cuerpo.errores) {
+          for (const [c, t] of Object.entries(cuerpo.errores)) marcar(c, String(t));
+          enfocarError();
+        } else if (cuerpo.motivo === 'limite') {
+          mostrar('mal', 'Recibimos varios mensajes seguidos desde tu conexión. Espera unos minutos o escríbenos por WhatsApp.', true);
+        } else {
+          mostrar('mal', 'Tu mensaje no se envió. Lo que escribiste sigue aquí, y puedes mandarlo por WhatsApp.', true);
+        }
+      } catch {
+        mostrar('mal', 'No hay conexión y tu mensaje no se envió. Lo que escribiste sigue aquí.', true);
+      } finally {
+        boton.disabled = false;
+        boton.textContent = 'Enviar mensaje';
+      }
+    });
+  }
+</script>
