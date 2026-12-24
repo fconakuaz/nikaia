@@ -5,7 +5,7 @@ import { createDrawable, createMotionPath } from 'animejs/svg';
 import { stagger } from 'animejs/utils';
 import { boca, cuentas, enHilo, marioneta, poseBase } from '../lib/figuras.ts';
 import { mecer, quieto } from '../lib/pendulo.ts';
-import { alInclinar } from './sensor.ts';
+import { alInclinar, tactil } from './sensor.ts';
 
 type Figura = { tocar: () => void; seguir?: (x: number, y: number) => void; inclinar?: (x: number, y: number) => void };
 const partes = (svg: Element, nombre: string) => [...svg.querySelectorAll<SVGElement>(`[data-p="${nombre}"]`)];
@@ -70,11 +70,21 @@ const figuras: Record<string, (svg: SVGSVGElement) => Figura> = {
         if (quieto(cuerpo, x) && quieto(pies, x) && quieto(alto, y)) mece.pause();
       },
     });
-    const baile = createTimeline({ autoplay: false, onUpdate: dibujar, onComplete: () => { bailando = false; mece.play(); }, defaults: { ease: 'inOut(2)', duration: 260 } })
-      .add(pose, { y: [-430, 0], duration: 1300, ease: 'outBounce' }, 0)
-      .add(pose, { pieI: [{ to: 34 }, { to: 0 }], pieD: [{ to: 30, delay: 120 }, { to: 0 }] }, 520)
-      .add(pose, { giro: [{ to: -9 }, { to: 4 }, { to: -7 }, { to: 0, duration: 500 }], manoD: [{ to: 120 }, { to: 74 }, { to: 124 }, { to: 80 }, { to: 122 }, { to: 0, duration: 520 }] }, 1350)
-      .add(pose, { x: [{ to: -26 }, { to: 26, duration: 420 }, { to: -18, duration: 380 }, { to: 0, duration: 420 }], pieI: [{ to: 58 }, { to: 0 }, { to: 52 }, { to: 0 }], pieD: [{ to: 0 }, { to: 58 }, { to: 0 }, { to: 46 }, { to: 0 }], manoI: [{ to: 60 }, { to: 10 }, { to: 64 }, { to: 0 }] }, 3050);
+    const baile = createTimeline({ autoplay: false, onUpdate: dibujar, onComplete: () => { bailando = false; mece.play(); }, defaults: { ease: 'inOut(2)', duration: 260 } });
+    if (tactil) {
+      // En el celular la entrada dura 2 segundos: cae, saluda y queda lista para seguir al teléfono.
+      baile
+        .add(pose, { y: [-430, 0], duration: 850, ease: 'outBounce' }, 0)
+        .add(pose, { pieI: [{ to: 32 }, { to: 0 }], pieD: [{ to: 28 }, { to: 0 }], duration: 190 }, 420)
+        .add(pose, { manoD: [{ to: 120, duration: 270 }, { to: 78, duration: 190 }, { to: 120, duration: 190 }, { to: 0, duration: 450 }] }, 900)
+        .add(pose, { giro: [{ to: -8, duration: 320 }, { to: 4, duration: 330 }, { to: 0, duration: 450 }], x: [{ to: -16, duration: 320 }, { to: 12, duration: 330 }, { to: 0, duration: 450 }] }, 900);
+    } else {
+      baile
+        .add(pose, { y: [-430, 0], duration: 1300, ease: 'outBounce' }, 0)
+        .add(pose, { pieI: [{ to: 34 }, { to: 0 }], pieD: [{ to: 30, delay: 120 }, { to: 0 }] }, 520)
+        .add(pose, { giro: [{ to: -9 }, { to: 4 }, { to: -7 }, { to: 0, duration: 500 }], manoD: [{ to: 120 }, { to: 74 }, { to: 124 }, { to: 80 }, { to: 122 }, { to: 0, duration: 520 }] }, 1350)
+        .add(pose, { x: [{ to: -26 }, { to: 26, duration: 420 }, { to: -18, duration: 380 }, { to: 0, duration: 420 }], pieI: [{ to: 58 }, { to: 0 }, { to: 52 }, { to: 0 }], pieD: [{ to: 0 }, { to: 58 }, { to: 0 }, { to: 46 }, { to: 0 }], manoI: [{ to: 60 }, { to: 10 }, { to: 64 }, { to: 0 }] }, 3050);
+    }
     return {
       tocar: () => {
         bailando = true;
