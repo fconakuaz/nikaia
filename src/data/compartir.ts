@@ -6,8 +6,8 @@ export const general: Tarjeta = {
   titulo: 'Nikaia Producciones | Títeres, teatro y talleres de arte en Xalapa',
   descripcion:
     'Espectáculos de títeres y teatro, clases de pintura y dibujo, taller de teatro y cuentacuentos, talleres en familia y títeres a la medida en Xalapa, Veracruz.',
-  imagen: '/compartir/nikaia.jpg',
-  alt: 'Nikaia Producciones: títeres, teatro y talleres de arte en Xalapa, Veracruz',
+  imagen: '/compartir/nikaia-2.png',
+  alt: 'Dos marionetas bajo un telón dorado junto al logo de Nikaia Producciones: títeres, teatro y talleres de arte en Xalapa, Veracruz',
 };
 
 export const porSeccion: Record<string, Tarjeta> = {
