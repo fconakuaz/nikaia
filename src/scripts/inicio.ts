@@ -1,9 +1,9 @@
-// Las ligas para compartir (/talleres, por ejemplo) abren la página en su sección.
-const { seccion } = document.documentElement.dataset;
-const entrada = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-if (seccion && !location.hash && entrada?.type === 'navigate') {
-  document.getElementById(seccion)?.scrollIntoView({ behavior: 'instant' });
-}
+// La dirección se queda sin #seccion, para que al copiarla y compartirla abra la página desde arriba.
+const quitarSeccion = () => {
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+};
+addEventListener('hashchange', quitarSeccion);
+addEventListener('load', () => setTimeout(quitarSeccion, 500));
 
 // Las animaciones se descargan aparte y solo si la persona no pidió menos movimiento.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

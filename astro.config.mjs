@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { defineConfig, envField } from 'astro/config';
 import vercel from '@astrojs/vercel';
+import { abrirArriba } from './src/lib/entrada.mjs';
 import { temaInicial } from './src/lib/tema.mjs';
 
 const dominio = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'nikaia-eosin.vercel.app';
@@ -47,7 +48,7 @@ export default defineConfig({
         "frame-ancestors 'none'",
         'upgrade-insecure-requests',
       ],
-      scriptDirective: { hashes: [huella(temaInicial)] },
+      scriptDirective: { hashes: [huella(temaInicial), huella(abrirArriba)] },
       styleDirective: { hashes: [huella(estiloParalaje)] },
     },
   },

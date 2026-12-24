@@ -6,6 +6,7 @@ import Logo from '../components/Logo.astro';
 import Simbolo from '../components/Simbolo.astro';
 import { general, type Tarjeta } from '../data/compartir.ts';
 import { contacto, lugar, whatsapp } from '../data/nikaia.ts';
+import { abrirArriba } from '../lib/entrada.mjs';
 import { temaInicial } from '../lib/tema.mjs';
 import '../styles/global.css';
 
@@ -34,9 +35,10 @@ const secciones = [
 ];
 ---
 <!doctype html>
-<html lang="es-MX" data-seccion={seccion}>
+<html lang="es-MX">
   <head>
     <meta charset="utf-8" />
+    <script is:inline set:html={abrirArriba} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />

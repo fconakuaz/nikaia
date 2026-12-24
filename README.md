@@ -7,7 +7,7 @@ Está hecho con [Astro](https://astro.build) y se publica en Vercel. Las página
 ## Cambiar el contenido
 
 - **Horarios, edades, dirección, WhatsApp y redes:** `src/data/nikaia.ts`
-- **Textos de la página:** `src/pages/index.astro`
+- **Textos de la página:** `src/components/Inicio.astro`
 - **Fotos:** `src/assets/fotos`. Reemplaza el archivo con el mismo nombre y el sitio genera los tamaños que necesita.
 - **Colores de los temas claro y oscuro:** al inicio de `src/styles/global.css`
 
