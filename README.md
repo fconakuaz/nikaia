@@ -39,7 +39,7 @@ Sin cuentas ni servicios de terceros:
 ## Animaciones
 
 - `src/scripts/animaciones.ts` mueve el telón y las figuras con anime.js. Cada figura dura menos de 5 segundos y repite cuando alguien se acerca.
-- `src/scripts/fotos.ts` da profundidad a las fotos con img-auto-parallax. Los mapas de profundidad ya están calculados en `src/assets/profundidad`, uno por foto y con el mismo nombre, así el visitante no descarga el modelo de 19 MB. Si cambias una foto, borra su mapa: se verá normal, sin el efecto, hasta tener uno nuevo.
+- `src/scripts/fotos.ts` da profundidad a las fotos con img-auto-parallax. Los mapas de profundidad ya están calculados en `src/assets/profundidad`, uno por foto y con el mismo nombre, así el visitante no descarga el modelo de 19 MB. En el celular se mueven al inclinarlo (`src/lib/inclinacion.ts`); si no hay sensor, al deslizar la página. Si el navegador pide permiso para el sensor (iPhone y algunas versiones de Chrome), aparece un botón debajo de la portada. Si cambias una foto, borra su mapa: se verá normal, sin el efecto, hasta tener uno nuevo.
 - Quien pide menos movimiento en su dispositivo ve la página quieta y completa.
 
 ## Trabajar en tu computadora
