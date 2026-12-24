@@ -224,17 +224,7 @@ export function animarFiguras() {
     const zona = svg.closest<HTMLElement>('[data-acto]') ?? svg.parentElement!;
     zona.addEventListener('pointerenter', () => actuar(f));
     zona.addEventListener('focusin', () => actuar(f));
-    // En el elenco un personaje tapa al anterior: el tapado deja de moverse, y al destaparse vuelve a actuar.
-    let tapado = false;
-    const siguiente = svg.closest('.acto')?.nextElementSibling;
-    if (siguiente && getComputedStyle(siguiente).position === 'sticky') {
-      new IntersectionObserver(([e]) => {
-        const antes = tapado;
-        tapado = e.intersectionRatio > 0.8;
-        if (antes && !tapado && f.visible) actuar(f);
-      }, { threshold: [0, 0.8] }).observe(siguiente);
-    }
-    if (f.inclinar) alInclinar((x, y) => f.visible && !tapado && f.inclinar!(x, y));
+    if (f.inclinar) alInclinar((x, y) => f.visible && f.inclinar!(x, y));
     if (f.seguir && matchMedia('(hover: hover)').matches) {
       zona.addEventListener('pointermove', (e) => {
         const r = zona.getBoundingClientRect();
