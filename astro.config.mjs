@@ -51,7 +51,8 @@ export default defineConfig({
       styleDirective: { hashes: [huella(estiloParalaje)] },
     },
   },
-  vite: { plugins: [sinModelo], optimizeDeps: { exclude: ['img-auto-parallax'] } },
+  // El minificador junta animation-timeline dentro de animation, y los navegadores descartan esa forma.
+  vite: { build: { cssMinify: false }, plugins: [sinModelo], optimizeDeps: { exclude: ['img-auto-parallax'] } },
   env: {
     schema: {
       SMTP_HOST: envField.string({ context: 'server', access: 'secret', default: 'smtp.gmail.com' }),
