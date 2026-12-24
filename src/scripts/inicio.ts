@@ -12,6 +12,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     moverFoco();
     animarFiguras();
   }).catch(() => {});
+  void import('./carta.ts').then(({ montarCarta }) => montarCarta()).catch(() => {});
   const fotos = () => void import('./fotos.ts').then(({ darProfundidad }) => darProfundidad()).catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(fotos, { timeout: 2500 });
   else setTimeout(fotos, 1200);

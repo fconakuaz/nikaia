@@ -1,0 +1,25 @@
+---
+// Monstruo amable, títere de mano. `parte` es el prefijo con el que la animación encuentra cada pieza.
+import { bocaGuante, CUELLO, guante, type Guante } from '../../lib/obra.ts';
+interface Props { parte: string; pose: Guante }
+const { parte, pose } = Astro.props;
+const t = guante(pose, CUELLO.monstruo);
+---
+<g data-o={`${parte}.raiz`} transform={t.raiz}>
+  <path d="M-44 -140Q-62 -30 -92 190H92Q62 -30 44 -140Z" fill="var(--ambar)" />
+  <path d="M-20 -118Q-34 -20 -38 190H38Q34 -20 20 -118Z" fill="var(--ambar-sombra)" />
+  <path d="M-30 -58l10 12 10 -12 10 12 10 -12 10 12 10 -12M-32 -22l11 12 11 -12 10 12 10 -12 11 12 11 -12" fill="none" stroke="#111111" stroke-opacity="0.28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+  <g data-o={`${parte}.cabeza`} transform={t.cabeza}>
+    <g transform="translate(-34 -92)"><path data-o={`${parte}.orejaI`} transform={t.orejaI} d="M-15 10Q-24 -26 -8 -46Q8 -22 15 8Z" fill="var(--hueso)" /></g>
+    <g transform="translate(34 -92)"><path data-o={`${parte}.orejaD`} transform={t.orejaD} d="M15 10Q24 -26 8 -46Q-8 -22 -15 8Z" fill="var(--hueso)" /></g>
+    <path d="M-66 -30L-76 -44 -64 -54 -70 -72 -54 -76 -52 -94 -36 -90 -26 -106 -12 -97 0 -112 12 -97 26 -106 36 -90 52 -94 54 -76 70 -72 64 -54 76 -44 66 -30 72 -14 56 -6 50 10 32 6 18 16 0 8 -18 16 -32 6 -50 10 -56 -6 -72 -14Z" fill="var(--ambar)" stroke="var(--ambar)" stroke-width="7" stroke-linejoin="round" />
+    <g data-o={`${parte}.cara`} transform={t.cara}>
+      <g transform="translate(-24 -56)"><g data-o={`${parte}.ojos`} transform={t.ojos}><circle r="16" fill="var(--hueso)" /><circle data-o={`${parte}.pupilas`} transform={t.pupilas} r="7.5" fill="#111111" /></g></g>
+      <g transform="translate(24 -56)"><g data-o={`${parte}.ojos`} transform={t.ojos}><circle r="16" fill="var(--hueso)" /><circle data-o={`${parte}.pupilas`} transform={t.pupilas} r="7.5" fill="#111111" /></g></g>
+      <path data-o={`${parte}.boca`} d={bocaGuante(pose.gesto, 30, -22)} fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" />
+      <path d="M-20 -21l5 11 6 -9ZM20 -21l-5 11 -6 -9Z" fill="var(--hueso)" />
+    </g>
+  </g>
+  <g transform="translate(-40 -116)"><g data-o={`${parte}.brazoI`} transform={t.brazoI}><path d="M-15 -6Q-24 40 -24 70H24Q22 34 17 -6Q0 -18 -15 -6Z" fill="var(--ambar-sombra)" /><path d="M-20 66Q-24 98 -10 100Q-6 108 2 101Q11 107 15 98Q25 92 20 66Z" fill="var(--ambar)" /></g></g>
+  <g transform="translate(40 -116)"><g data-o={`${parte}.brazoD`} transform={t.brazoD}><path d="M15 -6Q24 40 24 70H-24Q-22 34 -17 -6Q0 -18 15 -6Z" fill="var(--ambar-sombra)" /><path d="M20 66Q24 98 10 100Q6 108 -2 101Q-11 107 -15 98Q-25 92 -20 66Z" fill="var(--ambar)" /></g></g>
+</g>

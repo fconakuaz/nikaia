@@ -1,7 +1,7 @@
 import { animate } from 'animejs/animation';
 import { createTimeline } from 'animejs/timeline';
 import { createTimer } from 'animejs/timer';
-import { bocaGuante, escenaInicial, guante, luna } from '../lib/obra.ts';
+import { escenaInicial, luna, piezasGuante } from '../lib/obra.ts';
 import { mecer } from '../lib/pendulo.ts';
 import type { Vaiven } from './celular.ts';
 import { alInclinar } from './sensor.ts';
@@ -26,9 +26,8 @@ export function montarObra(svg: SVGSVGElement, hojas: SVGElement[], vaiven?: Vai
     escritos.set(nombre, valor);
     for (const el of piezas[nombre]) el.setAttribute(atributo, valor);
   };
-  const claves = Object.keys(guante(c, 0));
   const piezas: Record<string, SVGElement[]> = {};
-  for (const n of [...['c', 'm'].flatMap((q) => [...claves, 'boca'].map((k) => `${q}.${k}`)), 'luna', 'brillo', 'luz', 'hilo', 'estrellas']) piezas[n] = parte(n);
+  for (const n of [...['c', 'm'].flatMap((q) => piezasGuante(c, 'conejo').map(([k]) => `${q}.${k}`)), 'luna', 'brillo', 'luz', 'hilo', 'estrellas']) piezas[n] = parte(n);
 
   // El celular inclina a los títeres y mece la luna encima de lo que estén actuando.
   const meta = { x: 0 };
@@ -45,11 +44,9 @@ export function montarObra(svg: SVGSVGElement, hojas: SVGElement[], vaiven?: Vai
     const cierra = (cada: number, fase: number) => Math.min(1, Math.abs(((reloj + fase) % cada) - 90) / 80);
     const conejo = { ...c, giro: c.giro + cuerpo.p * 7 + Math.sin(reloj / 620) * 1.1, orejas: c.orejas + Math.abs(cola.p) * 0.08, ojos: c.ojos * cierra(3700, 0) };
     const monstruo = { ...m, giro: m.giro + cuerpo.p * 6 + Math.sin(reloj / 780) * 0.9, ojos: m.ojos * cierra(4600, 1500) };
-    for (const [q, t] of [['c', guante(conejo, -112)], ['m', guante(monstruo, -138)]] as const) {
-      for (const [k, v] of Object.entries(t)) poner(`${q}.${k}`, 'transform', v);
+    for (const [q, t] of [['c', piezasGuante(conejo, 'conejo')], ['m', piezasGuante(monstruo, 'monstruo')]] as const) {
+      for (const [k, v] of t) poner(`${q}.${k}`, k === 'boca' ? 'd' : 'transform', v);
     }
-    poner('c.boca', 'd', bocaGuante(c.gesto, 11, -20));
-    poner('m.boca', 'd', bocaGuante(m.gesto, 30, -22));
     const t = luna(l, conejo, Math.sin(reloj / 900) * 2.5 - pendulo.p * 10);
     poner('luna', 'transform', t.luna);
     poner('brillo', 'transform', t.brillo);

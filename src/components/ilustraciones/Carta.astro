@@ -1,0 +1,25 @@
+---
+// Los títeres de la portada se asoman detrás del formulario y sostienen el sobre.
+import { escenaCarta } from '../../lib/obra.ts';
+import Conejo from './Conejo.astro';
+import Monstruo from './Monstruo.astro';
+// Una estrella por cada dato que hace falta: se encienden al llenarlo.
+const datos = [['interes', 84, 40], ['nombre', 196, 28], ['correo', 292, 28], ['mensaje', 412, 36]] as const;
+const fondo = [[-150, 60, 4], [-60, 110, 3], [16, 78, 3], [240, 96, 3], [462, 104, 3], [530, 58, 4], [620, 96, 3]];
+const estrella = (x: number, y: number, r: number) => `M${x} ${y - r * 1.9}L${x + r * 0.55} ${y - r * 0.55}L${x + r * 1.9} ${y}L${x + r * 0.55} ${y + r * 0.55}L${x} ${y + r * 1.9}L${x - r * 0.55} ${y + r * 0.55}L${x - r * 1.9} ${y}L${x - r * 0.55} ${y - r * 0.55}Z`;
+---
+<div class="carta-escena" data-carta aria-hidden="true">
+  <svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMax meet">
+    <g fill="var(--hueso)" fill-opacity="0.45">{fondo.map(([x, y, r]) => <path d={estrella(x, y, r)} />)}</g>
+    {datos.map(([d, x, y]) => <g transform={`translate(${x} ${y})`}><g class="carta-estrella" data-estrella={d}><path d={estrella(0, 0, 6.5)} /></g></g>)}
+    <g transform="translate(0 -172)">
+      <g data-o="sobre" transform="translate(236 372) rotate(-4)">
+        <rect x="-44" y="-30" width="88" height="60" rx="6" fill="var(--hueso)" />
+        <path d="M-41 -27 0 6 41 -27" fill="none" stroke="#bdb8ae" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="M0 -10 13 18H-13Z" fill="var(--ambar)" />
+      </g>
+      <Monstruo parte="m" pose={escenaCarta.monstruo} />
+      <Conejo parte="c" pose={escenaCarta.conejo} />
+    </g>
+  </svg>
+</div>

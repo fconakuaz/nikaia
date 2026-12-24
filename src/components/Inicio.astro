@@ -17,6 +17,7 @@ import Foto from './Foto.astro';
 import Logo from './Logo.astro';
 import Telon from './Telon.astro';
 import Cuentas from './ilustraciones/Cuentas.astro';
+import Faro from './ilustraciones/Faro.astro';
 import Libro from './ilustraciones/Libro.astro';
 import Marioneta from './ilustraciones/Marioneta.astro';
 import Mascaras from './ilustraciones/Mascaras.astro';
@@ -163,11 +164,18 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
   <section class="seccion contacto" id="contacto" aria-labelledby="t-contacto">
     <div class="contacto-datos">
       <h2 id="t-contacto">Escríbenos <em>y armamos la función</em></h2>
-      <dl>
-        <div><dt>WhatsApp</dt><dd><a href={whatsapp.liga('Hola, vi su página y quiero más información.')} rel="noopener">{whatsapp.visible}</a></dd></div>
-        <div><dt>Correo</dt><dd><a href={`mailto:${contacto.correo}`}>{contacto.correo}</a></dd></div>
-        <div><dt>Redes</dt><dd><a href={contacto.facebook} rel="noopener">Facebook</a><br /><a href={contacto.instagram} rel="noopener">Instagram</a></dd></div>
-        <div><dt>Talleres</dt><dd>{lugar.nombre}<br />{lugar.calle}<br />{lugar.referencia}<br /><a href={lugar.mapa} rel="noopener">Abrir en el mapa</a></dd></div>
+      <dl class="vias">
+        <div class="via via-whatsapp">
+          <dt><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C8.8 4 3.5 8.6 3.5 14.5c0 3.2 1.5 6 4.1 7.9L6.5 28l6-3.3c1.1.2 2.3.3 3.5.3 7.2 0 12.5-4.6 12.5-10.5S23.2 4 16 4Z" /><circle cx="10.5" cy="14.5" r="1.7" /><circle cx="16" cy="14.5" r="1.7" /><circle cx="21.5" cy="14.5" r="1.7" /></svg>WhatsApp</dt>
+          <dd><a href={whatsapp.liga('Hola, vi su página y quiero más información.')} rel="noopener">{whatsapp.visible}</a></dd>
+        </div>
+        <div class="via via-correo"><dt>Correo</dt><dd><a href={`mailto:${contacto.correo}`}>{contacto.correo.split('@')[0]}<wbr />@{contacto.correo.split('@')[1]}</a></dd></div>
+        <div class="via via-redes"><dt>Redes</dt><dd><a href={contacto.facebook} rel="noopener">Facebook</a><a href={contacto.instagram} rel="noopener">Instagram</a></dd></div>
+        <div class="via via-talleres">
+          <dt>Talleres</dt>
+          <dd><strong>{lugar.nombre}</strong><br />{lugar.calle}<br />{lugar.referencia}<br /><a href={lugar.mapa} rel="noopener">Abrir en el mapa</a></dd>
+          <Faro />
+        </div>
       </dl>
     </div>
     <FormularioContacto />
