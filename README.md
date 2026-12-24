@@ -53,3 +53,7 @@ npm run dev
 ```
 
 Antes de subir un cambio: `npm test`, `npm run check` y `npm run build`.
+
+## Imágenes para compartir
+
+`public/compartir` tiene la imagen que muestran WhatsApp y las redes (1200 × 630). Los textos y la imagen de cada liga están en `src/data/compartir.ts`: la portada, `/espectaculos`, `/talleres` y `/a-la-medida`. Si cambias una imagen, ponle otro nombre de archivo, porque las redes guardan la anterior.

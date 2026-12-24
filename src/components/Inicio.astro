@@ -1,0 +1,175 @@
+---
+import abejas from '../assets/fotos/funcion-abejas.jpg';
+import kimono from '../assets/fotos/funcion-kimono.jpg';
+import lobo from '../assets/fotos/funcion-lobo.jpg';
+import mesa from '../assets/fotos/funcion-mesa.jpg';
+import noche from '../assets/fotos/funcion-noche.jpg';
+import patio from '../assets/fotos/funcion-patio.jpg';
+import aretes from '../assets/fotos/familia-aretes.jpg';
+import bisuteria from '../assets/fotos/familia-bisuteria.jpg';
+import munecas from '../assets/fotos/familia-munecas.jpg';
+import pinturaMesa from '../assets/fotos/pintura-mesa.jpg';
+import pinturaNoche from '../assets/fotos/pintura-noche.jpg';
+import salon from '../assets/fotos/salon-teatro.jpg';
+import gato from '../assets/fotos/titere-gato.jpg';
+import unicornio from '../assets/fotos/titere-unicornio.jpg';
+import FormularioContacto from './FormularioContacto.astro';
+import Foto from './Foto.astro';
+import Logo from './Logo.astro';
+import Telon from './Telon.astro';
+import Cuentas from './ilustraciones/Cuentas.astro';
+import Libro from './ilustraciones/Libro.astro';
+import Marioneta from './ilustraciones/Marioneta.astro';
+import Mascaras from './ilustraciones/Mascaras.astro';
+import Pincel from './ilustraciones/Pincel.astro';
+import Base from '../layouts/Base.astro';
+import type { Tarjeta } from '../data/compartir.ts';
+import { contacto, lugar, semana, talleresFamiliares, whatsapp } from '../data/nikaia.ts';
+
+interface Props { tarjeta: Tarjeta; seccion?: string }
+const { tarjeta, seccion } = Astro.props;
+const fotosTaller = {
+  pintura: [
+    { src: pinturaMesa, alt: 'Mesa de clase llena de paletas, pinceles y pinturas a medio terminar' },
+    { src: pinturaNoche, alt: 'Cuaderno con una noche estrellada sobre un campo amarillo con flores' },
+  ],
+  teatro: [{ src: salon, alt: 'Salón del taller de teatro con piso de colores y ventanas' }],
+  familia: [
+    { src: munecas, alt: 'Dos muñecas de tela con trenzas y falda de colores' },
+    { src: bisuteria, alt: 'Manos ensartando cuentas para hacer pulseras' },
+    { src: aretes, alt: 'Pulsera y aretes de calaveritas con cuentas naranjas' },
+  ],
+};
+const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una clase muestra de ${clase}.`);
+---
+<Base titulo={tarjeta.titulo} descripcion={tarjeta.descripcion} tarjeta={tarjeta} seccion={seccion}>
+  <section class="portada">
+    <div class="portada-texto">
+      <Logo class="portada-logo" producciones />
+      <h1>Títeres, teatro <em>y talleres de arte</em> en Xalapa</h1>
+      <p>Damos funciones para niñas, niños y familias. Por las tardes abrimos el taller para pintar, actuar y contar cuentos.</p>
+      <div class="acciones">
+        <a class="boton" href="#contacto">Pedir una función</a>
+        <a class="enlace" href="#talleres">Ver talleres y horarios</a>
+      </div>
+    </div>
+    <div class="teatrino">
+      <Foto src={lobo} alt="Dos titiriteros de Nikaia animan a un lobo y a un cerdito sobre una mesa negra" sizes="(min-width: 60rem) 60vw, 118vw" prioridad />
+      <Telon />
+    </div>
+    <button class="inclinar" type="button" data-inclinar hidden>Mover las fotos al inclinar el celular</button>
+  </section>
+
+  <section class="seccion" id="actividades" aria-labelledby="t-actividades">
+    <h2 id="t-actividades">Qué hacemos <em>cuando se abre el telón</em></h2>
+    <div class="elenco">
+      <a class="acto acto-ambar acto-alto" href="#espectaculos" data-acto>
+        <Marioneta />
+        <span class="acto-texto"><strong>Títeres</strong> Funciones para escuelas, fiestas y espacios culturales</span>
+      </a>
+      <a class="acto acto-inverso" href="#teatro" data-acto>
+        <Mascaras />
+        <span class="acto-texto"><strong>Teatro</strong> Taller los miércoles</span>
+      </a>
+      <a class="acto" href="#pintura" data-acto>
+        <Pincel />
+        <span class="acto-texto"><strong>Pintura</strong> Clases martes y viernes</span>
+      </a>
+      <a class="acto" href="#teatro" data-acto>
+        <Libro />
+        <span class="acto-texto"><strong>Cuentacuentos</strong> Historias en vivo, junto con teatro</span>
+      </a>
+      <a class="acto acto-inverso" href="#familia" data-acto>
+        <Cuentas />
+        <span class="acto-texto"><strong>Manualidades</strong> Talleres en familia algunos sábados</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="seccion" id="espectaculos" aria-labelledby="t-espectaculos">
+    <div class="encabezado">
+      <h2 id="t-espectaculos">Espectáculos <em>que caben en cualquier patio</em></h2>
+      <p>Llegamos con títeres, telón y sonido a escuelas, fiestas y espacios culturales. Cuéntanos qué celebras y te decimos qué función le queda.</p>
+    </div>
+    <div class="mosaico">
+      <figure class="m-ancha">
+        <Foto src={patio} alt="Dos titiriteros vestidos de negro mueven un títere de orejas redondas y otro verde de melena rubia en un patio escolar" sizes="(min-width: 60rem) 60vw, 100vw" />
+        <figcaption>Función en un patio escolar</figcaption>
+      </figure>
+      <figure class="m-alta">
+        <Foto src={kimono} alt="Actriz con kimono azul mueve dos títeres vestidos de kimono" sizes="(min-width: 60rem) 34vw, 50vw" />
+        <figcaption>Títeres de mesa en una fiesta</figcaption>
+      </figure>
+      <figure>
+        <Foto src={noche} alt="Una calavera y un personaje gris conversan en un teatrino iluminado de noche" sizes="(min-width: 60rem) 30vw, 50vw" />
+        <figcaption>Teatrino de noche</figcaption>
+      </figure>
+      <figure>
+        <Foto src={mesa} alt="Dos actores sostienen títeres grandes de una mujer y de un hombre con bigote" sizes="(min-width: 60rem) 30vw, 50vw" />
+        <figcaption>Teatro con actores y títeres</figcaption>
+      </figure>
+      <figure>
+        <Foto src={abejas} alt="Actriz con traje blanco mueve dos abejas de varilla" sizes="(min-width: 60rem) 30vw, 50vw" />
+        <figcaption>Abejas de varilla</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="seccion" id="talleres" aria-labelledby="t-talleres">
+    <div class="encabezado">
+      <h2 id="t-talleres">Talleres <em>para pintar, actuar y crear</em></h2>
+      <p>Son en {lugar.nombre}, con cupo limitado. Puedes agendar una clase muestra antes de inscribirte.</p>
+    </div>
+    <div class="cartelera">
+    {semana.map((t) => (
+      <Fragment>
+      <span class="ancla" id={t.id} />
+      <article class={`taller taller-${t.id}`}>
+        <div class="taller-texto">
+          <h3>{t.nombre} <em>{t.dias.toLowerCase()}</em></h3>
+          <p class="taller-dato">{t.horas}<br />{t.edad}</p>
+          <p>{t.texto}</p>
+          {t.id === 'familia' ? (
+            <>
+              <p class="taller-lista"><strong>Lo que hemos hecho:</strong> {talleresFamiliares.join(', ').toLowerCase()}.</p>
+              <a class="enlace" href={contacto.facebook} rel="noopener">Ver la próxima fecha en Facebook</a>
+            </>
+          ) : (
+            <a class="enlace" href={muestra(t.nombre.toLowerCase())} rel="noopener">Agendar clase muestra</a>
+          )}
+        </div>
+        <div class:list={['taller-fotos', `fotos-${fotosTaller[t.id].length}`]}>
+          {fotosTaller[t.id].map((f) => <Foto src={f.src} alt={f.alt} sizes="(min-width: 60rem) 30vw, 50vw" />)}
+        </div>
+      </article>
+      </Fragment>
+    ))}
+    </div>
+  </section>
+
+  <section class="medida" id="a-la-medida" aria-labelledby="t-medida">
+    <Foto src={gato} alt="Títere de gato negro y blanco con ojos verdes" sizes="(min-width: 60rem) 30vw, 50vw" />
+    <div class="medida-texto">
+      <h2 id="t-medida">Títeres <em>a la medida</em></h2>
+      <p>Hacemos títeres sobre pedido. Mándanos una foto, un dibujo o la idea de tu personaje y lo platicamos.</p>
+      <a class="boton" href={whatsapp.liga('Hola, quiero un títere a la medida.')} rel="noopener">Contarnos tu idea por WhatsApp</a>
+    </div>
+    <Foto src={unicornio} alt="Títere de unicornio blanco con melena de estambre de colores" sizes="(min-width: 60rem) 30vw, 50vw" />
+  </section>
+
+  <section class="seccion contacto" id="contacto" aria-labelledby="t-contacto">
+    <div class="contacto-datos">
+      <h2 id="t-contacto">Escríbenos <em>y armamos la función</em></h2>
+      <dl>
+        <div><dt>WhatsApp</dt><dd><a href={whatsapp.liga('Hola, vi su página y quiero más información.')} rel="noopener">{whatsapp.visible}</a></dd></div>
+        <div><dt>Correo</dt><dd><a href={`mailto:${contacto.correo}`}>{contacto.correo}</a></dd></div>
+        <div><dt>Redes</dt><dd><a href={contacto.facebook} rel="noopener">Facebook</a><br /><a href={contacto.instagram} rel="noopener">Instagram</a></dd></div>
+        <div><dt>Talleres</dt><dd>{lugar.nombre}<br />{lugar.calle}<br />{lugar.referencia}<br /><a href={lugar.mapa} rel="noopener">Abrir en el mapa</a></dd></div>
+      </dl>
+    </div>
+    <FormularioContacto />
+  </section>
+  <script>
+    import '../scripts/inicio.ts';
+  </script>
+</Base>
