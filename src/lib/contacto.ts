@@ -45,13 +45,15 @@ export function validar(datos: Record<string, unknown>) {
   return { ok: false as const, errores };
 }
 
-/** Señales de envío automático: campo trampa lleno, envío en menos de 3 s o demasiadas ligas. */
+const LIGA = /https?:\/\/|www\./gi;
+
+/** Señales de envío automático: campo trampa lleno, código o ligas donde nadie las pone, o demasiadas ligas. */
 export function pareceSpam(datos: Record<string, unknown>) {
-  if (typeof datos.sitio === 'string' && datos.sitio.trim() !== '') return true;
-  const ms = Number(datos.ms);
-  if (datos.ms !== undefined && datos.ms !== '' && (!Number.isFinite(ms) || ms < 3000)) return true;
-  const ligas = String(datos.mensaje ?? '').match(/https?:\/\/|www\./gi)?.length ?? 0;
-  return ligas > 2;
+  const texto = (campo: string) => (typeof datos[campo] === 'string' ? datos[campo] : '');
+  if (texto('sitio').trim() !== '') return true;
+  if (/https?:|www\.|[<>]/i.test(texto('nombre') + texto('telefono'))) return true;
+  if (/<\s*(a|script|iframe|img)\b|\[(url|link)\b/i.test(texto('mensaje'))) return true;
+  return (texto('mensaje').match(LIGA)?.length ?? 0) > 2;
 }
 
 /** Límite por visitante. Vive en la memoria de cada instancia, así que frena ráfagas, no ataques distribuidos. */

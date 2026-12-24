@@ -39,7 +39,8 @@ import Simbolo from './Simbolo.astro';
   </div>
   <div class="ancho envio">
     <button class="boton" type="submit">Enviar mensaje</button>
-    <p class="ayuda">Usamos tus datos solo para responderte.</p>
+    <p class="ayuda">Usamos tus datos solo para responderte. Una revisión automática frena a los bots y no te pide nada.</p>
+    <noscript><p class="ayuda">Tu navegador tiene JavaScript apagado y el formulario lo necesita para frenar bots. Escríbenos por WhatsApp.</p></noscript>
   </div>
   <div class="ancho aviso" role="status" tabindex="-1" data-aviso hidden>
     <Simbolo />
@@ -56,7 +57,39 @@ import Simbolo from './Simbolo.astro';
     const avisoTexto = aviso.querySelector<HTMLElement>('[data-aviso-texto]')!;
     const liga = aviso.querySelector<HTMLAnchorElement>('[data-aviso-liga]')!;
     const campos = ['nombre', 'correo', 'telefono', 'interes', 'mensaje'];
-    const inicio = performance.now();
+
+    // Reto contra bots: se pide y se resuelve en cuanto alguien toca el formulario.
+    type Listo = { respuesta: string; desde: number };
+    let reto: Promise<Listo> | undefined;
+    const pedirReto = () =>
+      (reto ??= (async () => {
+        const [{ solveChallenge }, { deriveKey }, r] = await Promise.all([
+          import('altcha-lib'),
+          import('altcha-lib/algorithms/web/pbkdf2'),
+          fetch('/api/reto', { headers: { Accept: 'application/json' } }),
+        ]);
+        const desde = performance.now();
+        if (!r.ok) throw new Error('reto');
+        const challenge = await r.json();
+        const solution = await solveChallenge({ challenge, deriveKey });
+        if (!solution) throw new Error('reto');
+        return { respuesta: btoa(JSON.stringify({ challenge, solution })), desde };
+      })().catch((e) => {
+        reto = undefined;
+        throw e;
+      }));
+    const retoListo = async () => {
+      let r = await pedirReto();
+      if (performance.now() - r.desde > 25 * 60_000) {
+        reto = undefined;
+        r = await pedirReto();
+      }
+      reto = undefined; // Cada reto sirve para un solo envío.
+      const falta = 3200 - (performance.now() - r.desde);
+      if (falta > 0) await new Promise((ok) => setTimeout(ok, falta));
+      return r.respuesta;
+    };
+    formulario.addEventListener('focusin', () => void pedirReto().catch(() => {}), { once: true });
     formulario.noValidate = true;
 
     const control = (n: string) =>
@@ -108,10 +141,10 @@ import Simbolo from './Simbolo.astro';
       if (formulario.querySelector('[aria-invalid]')) return enfocarError();
 
       const datos = new FormData(formulario);
-      datos.set('ms', String(Math.round(performance.now() - inicio)));
       boton.disabled = true;
       boton.textContent = 'Enviando…';
       try {
+        datos.set('reto', await retoListo());
         const r = await fetch(formulario.action, { method: 'POST', body: datos, headers: { Accept: 'application/json' } });
         const cuerpo = await r.json().catch(() => ({}));
         if (r.ok && cuerpo.ok === true) {
@@ -126,7 +159,7 @@ import Simbolo from './Simbolo.astro';
           mostrar('mal', 'Tu mensaje no se envió. Lo que escribiste sigue aquí, y puedes mandarlo por WhatsApp.', true);
         }
       } catch {
-        mostrar('mal', 'No hay conexión y tu mensaje no se envió. Lo que escribiste sigue aquí.', true);
+        mostrar('mal', 'La conexión falló y tu mensaje no se envió. Lo que escribiste sigue aquí.', true);
       } finally {
         boton.disabled = false;
         boton.textContent = 'Enviar mensaje';

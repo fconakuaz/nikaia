@@ -29,10 +29,13 @@ test('rechaza saltos de línea en campos que van al encabezado del correo', () =
 });
 
 test('detecta envíos automáticos sin frenar mensajes normales', () => {
-  assert.equal(pareceSpam({ ...bueno, sitio: '', ms: '9000' }), false);
+  assert.equal(pareceSpam({ ...bueno, sitio: '' }), false);
   assert.equal(pareceSpam(bueno), false);
   assert.equal(pareceSpam({ ...bueno, sitio: 'http://x.com' }), true);
-  assert.equal(pareceSpam({ ...bueno, ms: '200' }), true);
+  assert.equal(pareceSpam({ ...bueno, nombre: 'Gana ya www.x.com' }), true);
+  assert.equal(pareceSpam({ ...bueno, mensaje: 'mira <a href=x>esto</a> ahora' }), true);
+  assert.equal(pareceSpam({ ...bueno, mensaje: 'compra [url=x]aquí[/url] ahora' }), true);
+  assert.equal(pareceSpam({ ...bueno, mensaje: 'Así es el salón: https://a.com y el mapa https://b.com' }), false);
   assert.equal(pareceSpam({ ...bueno, mensaje: 'http://a.com http://b.com http://c.com' }), true);
 });
 

@@ -1,11 +1,16 @@
 import type { APIRoute } from 'astro';
-import { CONTACT_TO, SMTP_HOST, SMTP_PASS, SMTP_PORT, SMTP_USER } from 'astro:env/server';
+import { CONTACT_TO, RETO_CLAVE, SMTP_HOST, SMTP_PASS, SMTP_PORT, SMTP_USER } from 'astro:env/server';
 import nodemailer from 'nodemailer';
 import { crearLimite, pareceSpam, redactar, validar } from '../../lib/contacto.ts';
+import { claveDelReto, crearRevisor } from '../../lib/reto.ts';
 
 export const prerender = false;
 
 const permitir = crearLimite(5, 10 * 60_000);
+const permitirCorreo = crearLimite(3, 60 * 60_000);
+// Tope por instancia, para que una ola de envíos no agote la cuenta de correo.
+const permitirTotal = crearLimite(40, 60 * 60_000);
+const revisarReto = crearRevisor(claveDelReto(RETO_CLAVE, SMTP_PASS));
 const MAX_BYTES = 16_000;
 
 export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
@@ -33,6 +38,12 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
 
   // Sin cuenta de envío no hay correo, y el visitante debe saberlo.
   if (!SMTP_USER || !SMTP_PASS || !CONTACT_TO) return responder(503, { motivo: 'sin-configurar' });
+
+  const reto = await revisarReto(datos.reto);
+  if (reto !== 'bien') return responder(422, { motivo: 'reto', detalle: reto });
+  if (!permitirCorreo(revision.mensaje.correo.toLowerCase()) || !permitirTotal('todos')) {
+    return responder(429, { motivo: 'limite' });
+  }
 
   try {
     const correo = nodemailer.createTransport({

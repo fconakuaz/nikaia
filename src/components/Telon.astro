@@ -1,0 +1,17 @@
+---
+// Telón de la portada. Sin animación se queda abierto, como marco de la foto.
+const pliegues = Array.from({ length: 7 }, (_, i) => i);
+---
+<svg class="telon" viewBox="0 0 700 600" preserveAspectRatio="none" aria-hidden="true">
+  {['izq', 'der'].map((lado) => (
+    <g class={`telon-hoja telon-${lado}`} data-telon-hoja={lado}>
+      {pliegues.map((i) => {
+        const x = (lado === 'izq' ? 0 : 349) + i * 50;
+        return <path d={`M${x} 0H${x + 51}V590Q${x + 25} 622 ${x} 590Z`} fill={i % 2 ? 'var(--ambar-sombra)' : 'var(--ambar)'} />;
+      })}
+    </g>
+  ))}
+  <g class="telon-cenefa">
+    {Array.from({ length: 10 }, (_, i) => <path d={`M${i * 70} 0H${i * 70 + 70.5}V34Q${i * 70 + 35} 78 ${i * 70} 34Z`} fill={i % 2 ? 'var(--ambar)' : 'var(--ambar-sombra)'} />)}
+  </g>
+</svg>

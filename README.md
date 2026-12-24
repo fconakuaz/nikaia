@@ -22,9 +22,25 @@ El correo sale por SMTP. Estas variables van en Vercel, en Settings > Environmen
 | `SMTP_USER` | Cuenta de correo que envía |
 | `SMTP_PASS` | Contraseña de aplicación de esa cuenta (no la contraseña normal) |
 | `CONTACT_TO` | Correos que reciben los mensajes, separados por coma |
+| `RETO_CLAVE` | Opcional. Clave de la revisión contra bots. Sin ella se deriva de `SMTP_PASS` |
 | `SMTP_HOST`, `SMTP_PORT` | Opcionales. Sin ellas se usa Gmail |
 
-Mientras falte alguna, el formulario avisa que el mensaje no se envió y ofrece mandarlo por WhatsApp. Después de cambiar una variable hay que volver a desplegar.
+Mientras falte alguna de las tres primeras, el formulario avisa que el mensaje no se envió y ofrece mandarlo por WhatsApp. Después de cambiar una variable hay que volver a desplegar.
+
+### Contra bots y spam
+
+Sin cuentas ni servicios de terceros:
+
+- **Prueba de trabajo** ([ALTCHA](https://altcha.org)): el navegador resuelve un cálculo corto que el servidor firma. Vence a los 30 minutos, sirve para un solo envío y exige al menos 3 segundos entre abrir el formulario y mandarlo.
+- **Campo trampa, código y exceso de ligas:** se rechazan.
+- **Límites:** 5 envíos cada 10 minutos por visitante, 3 por hora por correo y 40 por hora en total. Viven en la memoria de cada instancia.
+- **Origen:** solo se aceptan envíos desde el propio sitio.
+
+## Animaciones
+
+- `src/scripts/animaciones.ts` mueve el telón y las figuras con anime.js. Cada figura dura menos de 5 segundos y repite cuando alguien se acerca.
+- `src/scripts/fotos.ts` da profundidad a las fotos con img-auto-parallax. Los mapas de profundidad ya están calculados en `src/assets/profundidad`, uno por foto y con el mismo nombre, así el visitante no descarga el modelo de 19 MB. Si cambias una foto, borra su mapa: se verá normal, sin el efecto, hasta tener uno nuevo.
+- Quien pide menos movimiento en su dispositivo ve la página quieta y completa.
 
 ## Trabajar en tu computadora
 

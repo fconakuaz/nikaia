@@ -1,0 +1,16 @@
+---
+import { cuentas, enHilo } from '../../lib/figuras.ts';
+---
+<svg viewBox="0 0 320 220" aria-hidden="true" data-figura="cuentas">
+  <g data-p="collar">
+    <path d="M22 34Q160 262 298 34" fill="none" stroke="currentColor" stroke-width="3" />
+    <circle cx="22" cy="34" r="6" fill="currentColor" /><circle cx="298" cy="34" r="6" fill="currentColor" />
+    {cuentas.map((t, i) => (
+      <g data-p="cuenta" transform={enHilo(t)}>
+        {i % 3 === 0 && <circle r="15" fill="var(--ambar)" />}
+        {i % 3 === 1 && <path d="M0 -17 17 13H-17Z" fill="currentColor" />}
+        {i % 3 === 2 && <circle r="11" fill="var(--c-fondo)" stroke="currentColor" stroke-width="6" />}
+      </g>
+    ))}
+  </g>
+</svg>

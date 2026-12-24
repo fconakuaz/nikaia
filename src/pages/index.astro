@@ -16,6 +16,12 @@ import unicornio from '../assets/fotos/titere-unicornio.jpg';
 import FormularioContacto from '../components/FormularioContacto.astro';
 import Foto from '../components/Foto.astro';
 import Logo from '../components/Logo.astro';
+import Telon from '../components/Telon.astro';
+import Cuentas from '../components/ilustraciones/Cuentas.astro';
+import Libro from '../components/ilustraciones/Libro.astro';
+import Marioneta from '../components/ilustraciones/Marioneta.astro';
+import Mascaras from '../components/ilustraciones/Mascaras.astro';
+import Pincel from '../components/ilustraciones/Pincel.astro';
 import Base from '../layouts/Base.astro';
 import { contacto, lugar, semana, talleresFamiliares, whatsapp } from '../data/nikaia.ts';
 
@@ -38,8 +44,8 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
   descripcion="Espectáculos de títeres y teatro, clases de pintura y dibujo, taller de teatro y cuentacuentos, talleres en familia y títeres a la medida en Xalapa, Veracruz."
 >
   <section class="portada">
-    <Logo class="portada-logo" producciones />
     <div class="portada-texto">
+      <Logo class="portada-logo" producciones />
       <h1>Títeres, teatro <em>y talleres de arte</em> en Xalapa</h1>
       <p>Damos funciones para niñas, niños y familias. Por las tardes abrimos el taller para pintar, actuar y contar cuentos.</p>
       <div class="acciones">
@@ -47,7 +53,36 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
         <a class="enlace" href="#talleres">Ver talleres y horarios</a>
       </div>
     </div>
-    <Foto class="portada-foto" src={lobo} alt="Dos titiriteros de Nikaia animan a un lobo y a un cerdito sobre una mesa negra" sizes="(min-width: 60rem) 54vw, 100vw" prioridad />
+    <div class="teatrino">
+      <Foto src={lobo} alt="Dos titiriteros de Nikaia animan a un lobo y a un cerdito sobre una mesa negra" sizes="(min-width: 60rem) 60vw, 118vw" prioridad />
+      <Telon />
+    </div>
+  </section>
+
+  <section class="seccion" id="actividades" aria-labelledby="t-actividades">
+    <h2 id="t-actividades">Qué hacemos <em>cuando se abre el telón</em></h2>
+    <div class="elenco">
+      <a class="acto acto-ambar acto-alto" href="#espectaculos" data-acto>
+        <Marioneta />
+        <span class="acto-texto"><strong>Títeres</strong> Funciones para escuelas, fiestas y espacios culturales</span>
+      </a>
+      <a class="acto acto-inverso" href="#teatro" data-acto>
+        <Mascaras />
+        <span class="acto-texto"><strong>Teatro</strong> Taller los miércoles</span>
+      </a>
+      <a class="acto" href="#pintura" data-acto>
+        <Pincel />
+        <span class="acto-texto"><strong>Pintura</strong> Clases martes y viernes</span>
+      </a>
+      <a class="acto" href="#teatro" data-acto>
+        <Libro />
+        <span class="acto-texto"><strong>Cuentacuentos</strong> Historias en vivo, junto con teatro</span>
+      </a>
+      <a class="acto acto-inverso" href="#familia" data-acto>
+        <Cuentas />
+        <span class="acto-texto"><strong>Manualidades</strong> Talleres en familia algunos sábados</span>
+      </a>
+    </div>
   </section>
 
   <section class="seccion" id="espectaculos" aria-labelledby="t-espectaculos">
@@ -84,11 +119,13 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
       <h2 id="t-talleres">Talleres <em>para pintar, actuar y crear</em></h2>
       <p>Son en {lugar.nombre}, con cupo limitado. Puedes agendar una clase muestra antes de inscribirte.</p>
     </div>
+    <div class="cartelera">
     {semana.map((t) => (
-      <article class="taller" id={t.id}>
+      <Fragment>
+      <span class="ancla" id={t.id} />
+      <article class={`taller taller-${t.id}`}>
         <div class="taller-texto">
-          <p class="taller-dia">{t.dias}</p>
-          <h3>{t.nombre}</h3>
+          <h3>{t.nombre} <em>{t.dias.toLowerCase()}</em></h3>
           <p class="taller-dato">{t.horas}<br />{t.edad}</p>
           <p>{t.texto}</p>
           {t.id === 'familia' ? (
@@ -104,7 +141,9 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
           {fotosTaller[t.id].map((f) => <Foto src={f.src} alt={f.alt} sizes="(min-width: 60rem) 30vw, 50vw" />)}
         </div>
       </article>
+      </Fragment>
     ))}
+    </div>
   </section>
 
   <section class="medida" id="a-la-medida" aria-labelledby="t-medida">
@@ -129,4 +168,7 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
     </div>
     <FormularioContacto />
   </section>
+  <script>
+    import '../scripts/inicio.ts';
+  </script>
 </Base>
