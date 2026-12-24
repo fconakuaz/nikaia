@@ -104,8 +104,11 @@ h1 em, h2 em, h3 em { font-family: 'Instrument Serif', Georgia, serif; font-weig
 .portada .haz { transform-origin: 50% 0; transform-box: fill-box; animation: encender 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards; }
 @keyframes encender { from { transform: scaleY(0); opacity: 0; } }
 
-.teatrino { position: relative; overflow: hidden; border-radius: var(--radio); background: #111111; --prop: 1.28; --pos: 82% 50%; }
-.teatrino .foto { border-radius: 0; }
+.teatrino { position: relative; overflow: hidden; border-radius: var(--radio); background: #111111; aspect-ratio: 1.28; }
+.obra { display: block; width: 100%; height: 100%; }
+.obra-boton { position: absolute; right: 0.6rem; bottom: 0.6rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: #111111; color: var(--hueso); cursor: pointer; }
+.obra-boton[hidden], .obra-boton:not([data-pausada]) [data-sigue], .obra-boton[data-pausada] [data-pausa] { display: none; }
+.obra-boton svg { width: 1.3rem; fill: currentColor; }
 .telon { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .telon-hoja { transform-box: view-box; transform: scaleX(0.1); }
 .telon-izq { transform-origin: 0 0; }

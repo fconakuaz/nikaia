@@ -1,7 +1,6 @@
 ---
 import abejas from '../assets/fotos/funcion-abejas.jpg';
 import kimono from '../assets/fotos/funcion-kimono.jpg';
-import lobo from '../assets/fotos/funcion-lobo.jpg';
 import mesa from '../assets/fotos/funcion-mesa.jpg';
 import noche from '../assets/fotos/funcion-noche.jpg';
 import patio from '../assets/fotos/funcion-patio.jpg';
@@ -21,6 +20,7 @@ import Cuentas from './ilustraciones/Cuentas.astro';
 import Libro from './ilustraciones/Libro.astro';
 import Marioneta from './ilustraciones/Marioneta.astro';
 import Mascaras from './ilustraciones/Mascaras.astro';
+import Obra from './ilustraciones/Obra.astro';
 import Pincel from './ilustraciones/Pincel.astro';
 import Base from '../layouts/Base.astro';
 import type { Tarjeta } from '../data/compartir.ts';
@@ -54,8 +54,11 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
       </div>
     </div>
     <div class="teatrino">
-      <Foto src={lobo} alt="Dos titiriteros de Nikaia animan a un lobo y a un cerdito sobre una mesa negra" sizes="(min-width: 60rem) 60vw, 118vw" prioridad />
+      <Obra />
       <Telon />
+      <button class="obra-boton" type="button" aria-label="Pausar la obra" data-obra-boton hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path data-pausa d="M7 5h4v14H7zM13 5h4v14h-4z" /><path data-sigue d="M8 4.5 19 12 8 19.5z" /></svg>
+      </button>
     </div>
     <button class="inclinar" type="button" data-inclinar hidden>Mover fotos y figuras con el celular</button>
   </section>

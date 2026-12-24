@@ -1,0 +1,74 @@
+---
+// Mini obra de títeres de mano: un conejo quiere la luna y un monstruo amable se la alcanza.
+import { bocaGuante, escenaFija, guante, luna } from '../../lib/obra.ts';
+const c = guante(escenaFija.conejo, -112);
+const m = guante(escenaFija.monstruo, -138);
+const l = luna(escenaFija.luna, escenaFija.conejo);
+const estrellas = [[118, 118, 5], [196, 92, 3.5], [246, 176, 3], [402, 96, 4], [470, 150, 3], [528, 104, 5], [98, 214, 3], [548, 226, 3.5]];
+---
+<svg class="obra" viewBox="0 0 640 500" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Obra de títeres de mano: un conejo quiere la luna, un monstruo amable se la alcanza y juntos la regresan encendida al cielo" data-obra>
+  <defs>
+    <radialGradient id="brillo-luna"><stop offset="0.2" stop-color="#ffc93d" stop-opacity="0.75" /><stop offset="1" stop-color="#ffc93d" stop-opacity="0" /></radialGradient>
+  </defs>
+  <rect width="640" height="500" fill="#111111" />
+  <g fill="var(--hueso)" data-o="estrellas">
+    {estrellas.map(([x, y, r]) => <path data-o="estrella" d={`M${x} ${y - r * 1.9}L${x + r * 0.55} ${y - r * 0.55}L${x + r * 1.9} ${y}L${x + r * 0.55} ${y + r * 0.55}L${x} ${y + r * 1.9}L${x - r * 0.55} ${y + r * 0.55}L${x - r * 1.9} ${y}L${x - r * 0.55} ${y - r * 0.55}Z`} />)}
+  </g>
+  <path d="M0 330Q120 236 262 318T640 268V500H0Z" fill="#23211d" />
+  <path d="M0 392Q170 306 344 372T640 344V500H0Z" fill="#2e2b26" />
+  <circle data-o="brillo" transform={l.brillo} opacity={l.luz} r="150" fill="url(#brillo-luna)" />
+  <path data-o="hilo" d={l.hilo} stroke="var(--hueso)" stroke-width="1.6" />
+
+  <g data-o="m.raiz" transform={m.raiz}>
+    <path d="M-44 -140Q-62 -30 -92 190H92Q62 -30 44 -140Z" fill="var(--ambar)" />
+    <path d="M-20 -118Q-34 -20 -38 190H38Q34 -20 20 -118Z" fill="var(--ambar-sombra)" />
+    <path d="M-30 -58l10 12 10 -12 10 12 10 -12 10 12 10 -12M-32 -22l11 12 11 -12 10 12 10 -12 11 12 11 -12" fill="none" stroke="#111111" stroke-opacity="0.28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+    <g data-o="m.cabeza" transform={m.cabeza}>
+      <g transform="translate(-34 -92)"><path data-o="m.orejaI" transform={m.orejaI} d="M-15 10Q-24 -26 -8 -46Q8 -22 15 8Z" fill="var(--hueso)" /></g>
+      <g transform="translate(34 -92)"><path data-o="m.orejaD" transform={m.orejaD} d="M15 10Q24 -26 8 -46Q-8 -22 -15 8Z" fill="var(--hueso)" /></g>
+      <path d="M-66 -30L-76 -44 -64 -54 -70 -72 -54 -76 -52 -94 -36 -90 -26 -106 -12 -97 0 -112 12 -97 26 -106 36 -90 52 -94 54 -76 70 -72 64 -54 76 -44 66 -30 72 -14 56 -6 50 10 32 6 18 16 0 8 -18 16 -32 6 -50 10 -56 -6 -72 -14Z" fill="var(--ambar)" stroke="var(--ambar)" stroke-width="7" stroke-linejoin="round" />
+      <g data-o="m.cara" transform={m.cara}>
+        <g transform="translate(-24 -56)"><g data-o="m.ojos" transform={m.ojos}><circle r="16" fill="var(--hueso)" /><circle data-o="m.pupilas" transform={m.pupilas} r="7.5" fill="#111111" /></g></g>
+        <g transform="translate(24 -56)"><g data-o="m.ojos" transform={m.ojos}><circle r="16" fill="var(--hueso)" /><circle data-o="m.pupilas" transform={m.pupilas} r="7.5" fill="#111111" /></g></g>
+        <path data-o="m.boca" d={bocaGuante(1, 30, -22)} fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" />
+        <path d="M-20 -21l5 11 6 -9ZM20 -21l-5 11 -6 -9Z" fill="var(--hueso)" />
+      </g>
+    </g>
+    <g transform="translate(-40 -116)"><g data-o="m.brazoI" transform={m.brazoI}><path d="M-15 -6Q-24 40 -24 70H24Q22 34 17 -6Q0 -18 -15 -6Z" fill="var(--ambar-sombra)" /><path d="M-20 66Q-24 98 -10 100Q-6 108 2 101Q11 107 15 98Q25 92 20 66Z" fill="var(--ambar)" /></g></g>
+    <g transform="translate(40 -116)"><g data-o="m.brazoD" transform={m.brazoD}><path d="M15 -6Q24 40 24 70H-24Q-22 34 -17 -6Q0 -18 15 -6Z" fill="var(--ambar-sombra)" /><path d="M20 66Q24 98 10 100Q6 108 -2 101Q-11 107 -15 98Q-25 92 -20 66Z" fill="var(--ambar)" /></g></g>
+  </g>
+
+  <g data-o="c.raiz" transform={c.raiz}>
+    <path d="M-32 -112Q-46 -20 -74 190H74Q46 -20 32 -112Z" fill="var(--hueso)" />
+    <path d="M-19 -60Q-26 40 -34 190M19 -60Q26 40 34 190" fill="none" stroke="#bdb8ae" stroke-width="3" stroke-linecap="round" />
+    <circle cy="-46" r="5.5" fill="#111111" /><circle cy="-16" r="5.5" fill="#111111" />
+    <g data-o="c.cabeza" transform={c.cabeza}>
+      <g transform="translate(-19 -78)"><g data-o="c.orejaI" transform={c.orejaI}><path d="M-13 14Q-22 -50 -2 -84Q19 -50 14 14Z" fill="var(--hueso)" /><path d="M-6 6Q-11 -38 -1 -62Q10 -38 7 6Z" fill="var(--ambar)" /></g></g>
+      <g transform="translate(19 -78)"><g data-o="c.orejaD" transform={c.orejaD}><path d="M13 14Q22 -50 2 -84Q-19 -50 -14 14Z" fill="var(--hueso)" /><path d="M6 6Q11 -38 1 -62Q-10 -38 -7 6Z" fill="var(--ambar)" /></g></g>
+      <ellipse cy="-42" rx="47" ry="43" fill="var(--hueso)" />
+      <g data-o="c.cara" transform={c.cara}>
+        <g transform="translate(-17 -48)"><g data-o="c.ojos" transform={c.ojos}><circle data-o="c.pupilas" transform={c.pupilas} r="6.5" fill="#111111" /></g></g>
+        <g transform="translate(17 -48)"><g data-o="c.ojos" transform={c.ojos}><circle data-o="c.pupilas" transform={c.pupilas} r="6.5" fill="#111111" /></g></g>
+        <path d="M-7 -37H7L0 -29Z" fill="var(--ambar)" stroke="var(--ambar)" stroke-width="3" stroke-linejoin="round" />
+        <path data-o="c.boca" d={bocaGuante(1, 11, -20)} fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round" />
+      </g>
+      <path d="M-36 -10Q0 10 36 -10L40 8Q0 28 -40 8Z" fill="var(--ambar)" />
+      <path d="M12 12 32 8 38 46 20 50Z" fill="var(--ambar-sombra)" />
+    </g>
+    <g transform="translate(-30 -92)"><g data-o="c.brazoI" transform={c.brazoI}><path d="M-12 -5Q-19 28 -19 48H19Q17 24 13 -5Q0 -14 -12 -5Z" fill="var(--hueso)" stroke="#bdb8ae" stroke-width="2.5" /><path d="M-16 47Q-19 70 0 71Q19 70 16 47Z" fill="var(--ambar)" /></g></g>
+    <g transform="translate(30 -92)"><g data-o="c.brazoD" transform={c.brazoD}><path d="M12 -5Q19 28 19 48H-19Q-17 24 -13 -5Q0 -14 12 -5Z" fill="var(--hueso)" stroke="#bdb8ae" stroke-width="2.5" /><path d="M16 47Q19 70 0 71Q-19 70 -16 47Z" fill="var(--ambar)" /></g></g>
+  </g>
+
+  <g data-o="luna" transform={l.luna}>
+    <circle r="32" fill="#8d7433" />
+    <g data-o="luz" opacity={l.luz}><circle r="32" fill="var(--ambar-luz)" /></g>
+    <circle cx="-13" cy="-15" r="5" fill="#111111" fill-opacity="0.13" /><circle cx="17" cy="-10" r="3.5" fill="#111111" fill-opacity="0.13" /><circle cx="12" cy="18" r="5.5" fill="#111111" fill-opacity="0.13" />
+    <path d="M-14 -1Q-9 5 -4 -1M4 -1Q9 5 14 -1M-6 10Q0 15 6 10" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" />
+  </g>
+
+  <g>
+    <rect y="416" width="640" height="84" fill="var(--ambar)" />
+    <path d={Array.from({ length: 16 }, (_, i) => `M${i * 40} 500L${i * 40 + 20} 440 ${i * 40 + 40} 500Z`).join('')} fill="var(--ambar-sombra)" />
+    <rect y="406" width="640" height="16" fill="var(--hueso)" />
+  </g>
+</svg>
