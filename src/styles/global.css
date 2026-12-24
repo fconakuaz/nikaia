@@ -65,7 +65,8 @@ h1 em, h2 em, h3 em { font-family: 'Instrument Serif', Georgia, serif; font-weig
   background: var(--ambar); color: #111111;
   font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
 }
-.boton:hover { background: light-dark(#111111, #f4f1ea); color: light-dark(#f4f1ea, #111111); }
+/* Solo con ratón: en el celular el color se quedaba pegado después de tocar el botón. */
+@media (hover: hover) { .boton:hover { background: light-dark(#111111, #f4f1ea); color: light-dark(#f4f1ea, #111111); } }
 .boton:disabled { opacity: 0.65; cursor: progress; }
 .enlace { display: inline-block; padding-block: 0.6rem; font-weight: 600; }
 
@@ -94,7 +95,6 @@ h1 em, h2 em, h3 em { font-family: 'Instrument Serif', Georgia, serif; font-weig
 /* Portada */
 .portada { padding: clamp(1.25rem, 2.4vw, 2.25rem) var(--margen) 0; display: grid; gap: clamp(2rem, 4vw, 4rem); }
 .portada-logo { width: clamp(14.5rem, 27vw, 25rem); overflow: visible; margin-bottom: clamp(0.5rem, 2vw, 1.75rem); }
-@media (max-width: 59.99rem) { .portada-logo { justify-self: center; } }
 .inclinar { justify-self: center; min-height: 2.75rem; margin-top: -0.75rem; padding: 0.5rem 1.25rem; border: 1px solid var(--borde-campo); border-radius: 2rem; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .inclinar[hidden] { display: none; }
 .producciones { font: 500 11px 'Inter Tight', system-ui, sans-serif; letter-spacing: 0.62em; }
@@ -227,6 +227,11 @@ h1 em, h2 em, h3 em { font-family: 'Instrument Serif', Georgia, serif; font-weig
 /* En pantallas grandes los talleres se apilan como carteles */
 @media (min-width: 60rem) and (min-height: 46rem) {
   .taller { position: sticky; top: 5.25rem; min-height: min(34rem, calc(100vh - 7rem)); align-items: center; }
+}
+@media (max-width: 59.99rem) {
+  .portada-texto { justify-items: center; text-align: center; }
+  .portada-texto p { text-wrap: balance; }
+  .portada .acciones { justify-content: center; }
 }
 @media (max-width: 26rem) {
   .barra { gap: 0.4rem; }
