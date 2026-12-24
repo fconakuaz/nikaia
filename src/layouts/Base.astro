@@ -2,6 +2,7 @@
 import interTight from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
 import instrument from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
 import Analytics from '@vercel/analytics/astro';
+import Logo from '../components/Logo.astro';
 import Simbolo from '../components/Simbolo.astro';
 import { general, type Tarjeta } from '../data/compartir.ts';
 import { contacto, lugar, whatsapp } from '../data/nikaia.ts';
@@ -76,6 +77,7 @@ const secciones = [
     </header>
     <main id="contenido"><slot /></main>
     <footer class="pie">
+      <div class="pie-logo" aria-hidden="true"><Logo /></div>
       <p>Nikaia Producciones, Xalapa, Veracruz</p>
       <p>
         <a href={contacto.facebook} rel="noopener">Facebook</a>
@@ -97,13 +99,18 @@ const secciones = [
         const nuevo = actual() === 'oscuro' ? 'claro' : 'oscuro';
         // Si coincide con el sistema, se borra la elección y la página vuelve a seguirlo.
         const sigueSistema = nuevo === delSistema();
-        if (sigueSistema) delete raiz.dataset.tema;
-        else raiz.dataset.tema = nuevo;
+        const cambiar = () => {
+          if (sigueSistema) delete raiz.dataset.tema;
+          else raiz.dataset.tema = nuevo;
+          rotular();
+        };
+        // Los colores se funden en lugar de cambiar de golpe.
+        if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(cambiar);
+        else cambiar();
         try {
           if (sigueSistema) localStorage.removeItem('tema');
           else localStorage.setItem('tema', nuevo);
         } catch {}
-        rotular();
       });
       sistema.addEventListener('change', rotular);
       rotular();
