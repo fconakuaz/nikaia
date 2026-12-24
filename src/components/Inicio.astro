@@ -16,7 +16,6 @@ import unicornio from '../assets/fotos/titere-unicornio.jpg';
 import FormularioContacto from './FormularioContacto.astro';
 import Foto from './Foto.astro';
 import Logo from './Logo.astro';
-import Simbolo from './Simbolo.astro';
 import Telon from './Telon.astro';
 import Cuentas from './ilustraciones/Cuentas.astro';
 import Libro from './ilustraciones/Libro.astro';
@@ -41,20 +40,6 @@ const fotosTaller = {
     { src: aretes, alt: 'Pulsera y aretes de calaveritas con cuentas naranjas' },
   ],
 };
-const actos = [
-  { Figura: Marioneta, clase: 'acto-ambar', nombre: 'Títeres', texto: 'Funciones para escuelas, fiestas y espacios culturales', href: '#espectaculos', liga: 'Ver los espectáculos' },
-  { Figura: Mascaras, clase: 'acto-inverso', nombre: 'Teatro', texto: 'Taller los miércoles', href: '#teatro', liga: 'Ver el taller de teatro' },
-  { Figura: Pincel, clase: 'acto-panel', nombre: 'Pintura', texto: 'Clases martes y viernes', href: '#pintura', liga: 'Ver las clases de pintura' },
-  { Figura: Libro, clase: 'acto-ambar', nombre: 'Cuentacuentos', texto: 'Historias en vivo, junto con teatro', href: '#teatro', liga: 'Ver el taller de cuentacuentos' },
-  { Figura: Cuentas, clase: 'acto-inverso', nombre: 'Manualidades', texto: 'Talleres en familia algunos sábados', href: '#familia', liga: 'Ver los talleres en familia' },
-];
-const funciones = [
-  { src: patio, clase: 'g-patio', sizes: '(min-width: 60rem) 62rem, 84vw', pie: 'Función en un patio escolar', alt: 'Dos titiriteros vestidos de negro mueven un títere de orejas redondas y otro verde de melena rubia en un patio escolar' },
-  { src: kimono, clase: 'g-kimono', sizes: '(min-width: 60rem) 32rem, 84vw', pie: 'Títeres de mesa en una fiesta', alt: 'Actriz con kimono azul mueve dos títeres vestidos de kimono' },
-  { src: noche, clase: 'g-noche', sizes: '(min-width: 60rem) 42rem, 84vw', pie: 'Teatrino de noche', alt: 'Una calavera y un personaje gris conversan en un teatrino iluminado de noche' },
-  { src: mesa, clase: 'g-mesa', sizes: '(min-width: 60rem) 51rem, 84vw', pie: 'Teatro con actores y títeres', alt: 'Dos actores sostienen títeres grandes de una mujer y de un hombre con bigote' },
-  { src: abejas, clase: 'g-abejas', sizes: '(min-width: 60rem) 40rem, 84vw', pie: 'Abejas de varilla', alt: 'Actriz con traje blanco mueve dos abejas de varilla' },
-];
 const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una clase muestra de ${clase}.`);
 ---
 <Base titulo={tarjeta.titulo} descripcion={tarjeta.descripcion} tarjeta={tarjeta} seccion={seccion}>
@@ -75,71 +60,71 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
     <button class="inclinar" type="button" data-inclinar hidden>Mover fotos y figuras con el celular</button>
   </section>
 
-  <section class="apertura" id="actividades" aria-labelledby="t-actividades">
-    <div class="escenario">
-      <svg class="reflector" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 86 100H14Z" /></svg>
-      <h2 id="t-actividades">Qué hacemos <em>cuando se abre el telón</em></h2>
-      <div class="gran-telon" aria-hidden="true">
-        <div class="gran-hoja gran-izq"></div>
-        <div class="gran-hoja gran-der"></div>
-        <Simbolo class="gran-simbolo" />
-        <svg class="gran-cenefa">
-          <defs>
-            <pattern id="olas" width="180" height="100" patternUnits="userSpaceOnUse">
-              <path d="M0 0H90.5V48Q45 108 0 48Z" fill="var(--ambar-sombra)" /><path d="M90 0H180.5V48Q135 108 90 48Z" fill="var(--ambar-luz)" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100" fill="url(#olas)" />
-        </svg>
-      </div>
+  <section class="seccion" id="actividades" aria-labelledby="t-actividades">
+    <h2 id="t-actividades">Qué hacemos <em>cuando se abre el telón</em></h2>
+    <div class="elenco">
+      <a class="acto acto-ambar acto-alto" href="#espectaculos" data-acto>
+        <Marioneta />
+        <span class="acto-texto"><strong>Títeres</strong> Funciones para escuelas, fiestas y espacios culturales</span>
+      </a>
+      <a class="acto acto-inverso" href="#teatro" data-acto>
+        <Mascaras />
+        <span class="acto-texto"><strong>Teatro</strong> Taller los miércoles</span>
+      </a>
+      <a class="acto" href="#pintura" data-acto>
+        <Pincel />
+        <span class="acto-texto"><strong>Pintura</strong> Clases martes y viernes</span>
+      </a>
+      <a class="acto" href="#teatro" data-acto>
+        <Libro />
+        <span class="acto-texto"><strong>Cuentacuentos</strong> Historias en vivo, junto con teatro</span>
+      </a>
+      <a class="acto acto-inverso" href="#familia" data-acto>
+        <Cuentas />
+        <span class="acto-texto"><strong>Manualidades</strong> Talleres en familia algunos sábados</span>
+      </a>
     </div>
   </section>
 
-  <div class="elenco">
-    {actos.map(({ Figura, clase, nombre, texto, href, liga }) => (
-      <article class={`acto ${clase}`} data-acto>
-        <div class="acto-interior">
-          <div class="acto-figura"><Figura /></div>
-          <div class="acto-texto">
-            <h3>{nombre}</h3>
-            <p>{texto}</p>
-            <a class="enlace" href={href}>{liga}</a>
-          </div>
-        </div>
-      </article>
-    ))}
-  </div>
-
-  <section class="seccion espectaculos" id="espectaculos" aria-labelledby="t-espectaculos">
+  <section class="seccion" id="espectaculos" aria-labelledby="t-espectaculos">
     <div class="encabezado">
       <h2 id="t-espectaculos">Espectáculos <em>que caben en cualquier patio</em></h2>
-      <p class="frase"><span>Llegamos con títeres, telón y sonido a escuelas, fiestas y espacios culturales. Cuéntanos qué celebras y te decimos qué función le queda.</span></p>
+      <p>Llegamos con títeres, telón y sonido a escuelas, fiestas y espacios culturales. Cuéntanos qué celebras y te decimos qué función le queda.</p>
     </div>
-    <div class="galeria" role="region" aria-label="Fotos de funciones" tabindex="0" data-galeria>
-      {funciones.map((f) => (
-        <figure class={f.clase}>
-          <Foto src={f.src} alt={f.alt} sizes={f.sizes} />
-          <figcaption>{f.pie}</figcaption>
-        </figure>
-      ))}
-    </div>
-    <div class="galeria-botones" data-galeria-botones hidden>
-      <button type="button" data-paso="-1" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg></button>
-      <button type="button" data-paso="1" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+    <div class="mosaico">
+      <figure class="m-ancha">
+        <Foto src={patio} alt="Dos titiriteros vestidos de negro mueven un títere de orejas redondas y otro verde de melena rubia en un patio escolar" sizes="(min-width: 60rem) 60vw, 100vw" />
+        <figcaption>Función en un patio escolar</figcaption>
+      </figure>
+      <figure class="m-alta">
+        <Foto src={kimono} alt="Actriz con kimono azul mueve dos títeres vestidos de kimono" sizes="(min-width: 60rem) 34vw, 50vw" />
+        <figcaption>Títeres de mesa en una fiesta</figcaption>
+      </figure>
+      <figure>
+        <Foto src={noche} alt="Una calavera y un personaje gris conversan en un teatrino iluminado de noche" sizes="(min-width: 60rem) 30vw, 50vw" />
+        <figcaption>Teatrino de noche</figcaption>
+      </figure>
+      <figure>
+        <Foto src={mesa} alt="Dos actores sostienen títeres grandes de una mujer y de un hombre con bigote" sizes="(min-width: 60rem) 30vw, 50vw" />
+        <figcaption>Teatro con actores y títeres</figcaption>
+      </figure>
+      <figure>
+        <Foto src={abejas} alt="Actriz con traje blanco mueve dos abejas de varilla" sizes="(min-width: 60rem) 30vw, 50vw" />
+        <figcaption>Abejas de varilla</figcaption>
+      </figure>
     </div>
   </section>
 
   <section class="seccion" id="talleres" aria-labelledby="t-talleres">
     <div class="encabezado">
       <h2 id="t-talleres">Talleres <em>para pintar, actuar y crear</em></h2>
-      <p class="frase"><span>Son en {lugar.nombre}, con cupo limitado. Puedes agendar una clase muestra antes de inscribirte.</span></p>
+      <p>Son en {lugar.nombre}, con cupo limitado. Puedes agendar una clase muestra antes de inscribirte.</p>
     </div>
     <div class="cartelera">
     {semana.map((t) => (
       <Fragment>
       <span class="ancla" id={t.id} />
       <article class={`taller taller-${t.id}`}>
-        <div class="taller-interior">
         <div class="taller-texto">
           <h3>{t.nombre} <em>{t.dias.toLowerCase()}</em></h3>
           <p class="taller-dato">{t.horas}<br />{t.edad}</p>
@@ -156,7 +141,6 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
         <div class:list={['taller-fotos', `fotos-${fotosTaller[t.id].length}`]}>
           {fotosTaller[t.id].map((f) => <Foto src={f.src} alt={f.alt} sizes="(min-width: 60rem) 30vw, 50vw" />)}
         </div>
-        </div>
       </article>
       </Fragment>
     ))}
@@ -164,7 +148,6 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
   </section>
 
   <section class="medida" id="a-la-medida" aria-labelledby="t-medida">
-    <div class="medida-escena">
     <Foto src={gato} alt="Títere de gato negro y blanco con ojos verdes" sizes="(min-width: 60rem) 30vw, 50vw" />
     <div class="medida-texto">
       <h2 id="t-medida">Títeres <em>a la medida</em></h2>
@@ -172,7 +155,6 @@ const muestra = (clase: string) => whatsapp.liga(`Hola, me interesa agendar una 
       <a class="boton" href={whatsapp.liga('Hola, quiero un títere a la medida.')} rel="noopener">Contarnos tu idea por WhatsApp</a>
     </div>
     <Foto src={unicornio} alt="Títere de unicornio blanco con melena de estambre de colores" sizes="(min-width: 60rem) 30vw, 50vw" />
-    </div>
   </section>
 
   <section class="seccion contacto" id="contacto" aria-labelledby="t-contacto">
