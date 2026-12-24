@@ -1,6 +1,7 @@
 ---
 import interTight from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
 import instrument from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+import Analytics from '@vercel/analytics/astro';
 import Simbolo from '../components/Simbolo.astro';
 import { general, type Tarjeta } from '../data/compartir.ts';
 import { contacto, lugar, whatsapp } from '../data/nikaia.ts';
@@ -108,5 +109,6 @@ const secciones = [
       rotular();
       if (boton) boton.hidden = false;
     </script>
+    <Analytics />
   </body>
 </html>

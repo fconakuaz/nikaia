@@ -7,8 +7,9 @@ if (seccion && !location.hash && entrada?.type === 'navigate') {
 
 // Las animaciones se descargan aparte y solo si la persona no pidió menos movimiento.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  void import('./animaciones.ts').then(({ abrirTelon, animarFiguras }) => {
+  void import('./animaciones.ts').then(({ abrirTelon, animarFiguras, moverFoco }) => {
     abrirTelon();
+    moverFoco();
     animarFiguras();
   }).catch(() => {});
   const fotos = () => void import('./fotos.ts').then(({ darProfundidad }) => darProfundidad()).catch(() => {});

@@ -5,16 +5,36 @@ import { createDrawable, createMotionPath } from 'animejs/svg';
 import { stagger } from 'animejs/utils';
 import { boca, cuentas, enHilo, marioneta, poseBase } from '../lib/figuras.ts';
 import { mecer, quieto } from '../lib/pendulo.ts';
+import * as celular from './celular.ts';
 import { alInclinar, tactil } from './sensor.ts';
 
 type Figura = { tocar: () => void; seguir?: (x: number, y: number) => void; inclinar?: (x: number, y: number) => void };
 const partes = (svg: Element, nombre: string) => [...svg.querySelectorAll<SVGElement>(`[data-p="${nombre}"]`)];
 
+/** Figura con entrada propia que, solo en el celular, al terminar sigue el movimiento del teléfono. */
+const conCelular = (entrada: { restart: () => unknown }, vaiven?: celular.Vaiven): Figura => ({
+  tocar: () => {
+    vaiven?.actuar();
+    entrada.restart();
+  },
+  inclinar: vaiven?.inclinar,
+});
+/** Avisa a la figura solo mientras se ve, para no gastar batería. */
+const seguirCelular = (zona: Element, vaiven: celular.Vaiven) => {
+  let visible = false;
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(zona);
+  alInclinar((x, y) => visible && vaiven.inclinar(x, y));
+};
+
 /** El telón se abre pliegue por pliegue y deja ver la función. */
 export function abrirTelon() {
   const raiz = document.documentElement;
   const hojas = document.querySelectorAll<SVGElement>('[data-telon-hoja]');
-  if (raiz.dataset.telon !== 'cerrado' || !hojas.length) return;
+  const portada = document.querySelector('.teatrino');
+  const cenefa = document.querySelector('.telon-cenefa');
+  const vaiven = tactil && portada && cenefa && hojas.length ? celular.telon([...hojas], cenefa) : undefined;
+  if (vaiven) seguirCelular(portada!, vaiven);
+  if (raiz.dataset.telon !== 'cerrado' || !hojas.length) return void vaiven?.seguir();
   raiz.dataset.telon = 'abriendo';
   animate(hojas, {
     scaleX: [1, 0.1],
@@ -25,8 +45,18 @@ export function abrirTelon() {
     onComplete: () => {
       delete raiz.dataset.telon;
       for (const h of hojas) h.removeAttribute('style');
+      vaiven?.seguir();
     },
   });
+}
+
+/** El foco del logo sigue al celular cuando termina de encenderse. */
+export function moverFoco() {
+  const haz = tactil && document.querySelector<SVGElement>('.portada-logo .haz');
+  if (!haz) return;
+  const vaiven = celular.foco(haz);
+  seguirCelular(haz.closest('.portada-logo')!, vaiven);
+  Promise.all(haz.getAnimations().map((a) => a.finished)).then(vaiven.seguir, vaiven.seguir);
 }
 
 const figuras: Record<string, (svg: SVGSVGElement) => Figura> = {
@@ -105,7 +135,8 @@ const figuras: Record<string, (svg: SVGSVGElement) => Figura> = {
     const bocas = partes(svg, 'boca');
     const gesto = { a: 1, b: -1 };
     luz.style.transformOrigin = '160px -30px';
-    const obra = createTimeline({ autoplay: false, defaults: { ease: 'inOut(2)' } })
+    const vaiven = tactil ? celular.teatro(luz, caras, bocas, gesto) : undefined;
+    const obra = createTimeline({ autoplay: false, onComplete: () => vaiven?.seguir(), defaults: { ease: 'inOut(2)' } })
       .add(luz, { rotate: [{ from: -34, to: 20, duration: 900 }, { to: -12, duration: 700 }, { to: 0, duration: 600 }], opacity: [{ from: 0, to: 1, duration: 300 }] }, 0)
       .add(caras, { translateY: [{ from: 190, to: 0, duration: 900, ease: 'outBack(1.6)' }], delay: stagger(180) }, 150)
       .add(gesto, {
@@ -117,7 +148,7 @@ const figuras: Record<string, (svg: SVGSVGElement) => Figura> = {
         },
       }, 1500)
       .add(caras, { rotate: [{ to: (_: unknown, i = 0) => (i ? 9 : -9) }, { to: 0 }], duration: 420, delay: stagger(90) }, 1500);
-    return { tocar: () => void obra.restart() };
+    return conCelular(obra, vaiven);
   },
 
   pincel(svg) {
@@ -128,12 +159,13 @@ const figuras: Record<string, (svg: SVGSVGElement) => Figura> = {
     pincel.style.transform = 'translate(236px, 102px)';
     const manchas = partes(svg, 'mancha');
     for (const m of manchas) m.style.cssText = 'transform-box:fill-box;transform-origin:50% 50%';
-    const cuadro = createTimeline({ autoplay: false, defaults: { ease: 'inOut(2)' } })
+    const vaiven = tactil ? celular.pintura(pincel, manchas) : undefined;
+    const cuadro = createTimeline({ autoplay: false, onComplete: () => vaiven?.seguir(), defaults: { ease: 'inOut(2)' } })
       .add(createDrawable(trazo as unknown as SVGPathElement), { draw: ['0 0', '0 1'], duration: 2400 }, 0)
       .add(pincel, { translateX, translateY, duration: 2400 }, 0)
       .add(createDrawable(partes(svg, 'fino') as unknown as SVGPathElement[]), { draw: ['0 0', '0 1'], duration: 520, delay: stagger(220) }, 1900)
       .add(manchas, { scale: [0, 1], duration: 620, ease: 'outBack(2.4)', delay: stagger(110) }, 2300);
-    return { tocar: () => void cuadro.restart() };
+    return conCelular(cuadro, vaiven);
   },
 
   libro(svg) {
@@ -141,17 +173,19 @@ const figuras: Record<string, (svg: SVGSVGElement) => Figura> = {
     const cuentos = partes(svg, 'cuento');
     hoja.style.transformOrigin = '160px 180px';
     for (const c of cuentos) c.style.transformOrigin = '160px 170px';
-    const lectura = createTimeline({ autoplay: false })
+    const vaiven = tactil ? celular.cuentacuentos(hoja, cuentos) : undefined;
+    const lectura = createTimeline({ autoplay: false, onComplete: () => vaiven?.seguir() })
       .add(hoja, { scaleX: [1, -1], skewY: [{ to: -9 }, { to: 0 }], duration: 900, ease: 'inOut(2)', loop: 1, loopDelay: 80 }, 0)
       .add(cuentos, { scale: [0, 1], translateY: [70, 0], rotate: [() => -24, 0], opacity: [{ from: 0, to: 1, duration: 180 }], duration: 1300, ease: 'outElastic(1, .65)', delay: stagger(210) }, 420);
-    return { tocar: () => void lectura.restart() };
+    return conCelular(lectura, vaiven);
   },
 
   cuentas(svg) {
     const [collar] = partes(svg, 'collar');
     const lista = partes(svg, 'cuenta').map((el, i) => ({ el, t: cuentas[i], fin: cuentas[i] }));
     collar.style.transformOrigin = '160px 0px';
-    const hilo = createTimeline({ autoplay: false })
+    const vaiven = tactil ? celular.manualidades(collar, lista) : undefined;
+    const hilo = createTimeline({ autoplay: false, onComplete: () => vaiven?.seguir() })
       .add(lista, {
         t: [() => 1.02, (c: unknown) => (c as { fin: number }).fin],
         duration: 1100,
@@ -160,7 +194,7 @@ const figuras: Record<string, (svg: SVGSVGElement) => Figura> = {
         onUpdate: () => lista.forEach(({ el, t }) => el.setAttribute('transform', enHilo(t))),
       }, 0)
       .add(collar, { rotate: [{ to: 7 }, { to: -5 }, { to: 3 }, { to: 0 }], duration: 420, ease: 'inOut(2)' }, 2100);
-    return { tocar: () => void hilo.restart() };
+    return conCelular(hilo, vaiven);
   },
 };
 
