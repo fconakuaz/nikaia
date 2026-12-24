@@ -6,6 +6,7 @@ import { stagger } from 'animejs/utils';
 import { boca, cuentas, enHilo, marioneta, poseBase } from '../lib/figuras.ts';
 import { mecer, quieto } from '../lib/pendulo.ts';
 import * as celular from './celular.ts';
+import { montarObra } from './obra.ts';
 import { alInclinar, tactil } from './sensor.ts';
 
 type Figura = { tocar: () => void; seguir?: (x: number, y: number) => void; inclinar?: (x: number, y: number) => void };
@@ -26,28 +27,15 @@ const seguirCelular = (zona: Element, vaiven: celular.Vaiven) => {
   alInclinar((x, y) => visible && vaiven.inclinar(x, y));
 };
 
-/** El telón se abre pliegue por pliegue y deja ver la función. */
-export function abrirTelon() {
-  const raiz = document.documentElement;
-  const hojas = document.querySelectorAll<SVGElement>('[data-telon-hoja]');
-  const portada = document.querySelector('.teatrino');
+/** El telón de la portada se abre, los títeres de mano actúan y se vuelve a cerrar. */
+export function empezarFuncion() {
+  const hojas = [...document.querySelectorAll<SVGElement>('[data-telon-hoja]')];
+  const escena = document.querySelector<SVGSVGElement>('[data-obra]');
   const cenefa = document.querySelector('.telon-cenefa');
-  const vaiven = tactil && portada && cenefa && hojas.length ? celular.telon([...hojas], cenefa) : undefined;
-  if (vaiven) seguirCelular(portada!, vaiven);
-  if (raiz.dataset.telon !== 'cerrado' || !hojas.length) return void vaiven?.seguir();
-  raiz.dataset.telon = 'abriendo';
-  animate(hojas, {
-    scaleX: [1, 0.1],
-    skewX: (_: unknown, i = 0) => [0, i ? -3 : 3, 0],
-    duration: 1900,
-    delay: 250,
-    ease: 'inOut(3)',
-    onComplete: () => {
-      delete raiz.dataset.telon;
-      for (const h of hojas) h.removeAttribute('style');
-      vaiven?.seguir();
-    },
-  });
+  if (!escena || !cenefa || !hojas.length) return;
+  const vaiven = tactil ? celular.telon(hojas, cenefa) : undefined;
+  if (vaiven) seguirCelular(escena.parentElement!, vaiven);
+  montarObra(escena, hojas, vaiven);
 }
 
 /** El foco del logo sigue al celular cuando termina de encenderse. */
