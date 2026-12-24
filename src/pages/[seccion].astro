@@ -1,0 +1,9 @@
+---
+// /espectaculos, /talleres y /a-la-medida: la misma página, con su propia imagen para compartir.
+import Inicio from '../components/Inicio.astro';
+import { porSeccion } from '../data/compartir.ts';
+
+export const getStaticPaths = () => Object.keys(porSeccion).map((seccion) => ({ params: { seccion } }));
+const { seccion } = Astro.params;
+---
+<Inicio tarjeta={porSeccion[seccion]} seccion={seccion} />
