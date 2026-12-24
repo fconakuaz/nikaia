@@ -1,10 +1,13 @@
 import { animate } from 'animejs/animation';
 import { createTimeline } from 'animejs/timeline';
+import { createTimer } from 'animejs/timer';
 import { createDrawable, createMotionPath } from 'animejs/svg';
 import { stagger } from 'animejs/utils';
 import { boca, cuentas, enHilo, marioneta, poseBase } from '../lib/figuras.ts';
+import { mecer, quieto } from '../lib/pendulo.ts';
+import { alInclinar } from './sensor.ts';
 
-type Figura = { tocar: () => void; seguir?: (x: number, y: number) => void };
+type Figura = { tocar: () => void; seguir?: (x: number, y: number) => void; inclinar?: (x: number, y: number) => void };
 const partes = (svg: Element, nombre: string) => [...svg.querySelectorAll<SVGElement>(`[data-p="${nombre}"]`)];
 
 /** El telón se abre pliegue por pliegue y deja ver la función. */
@@ -30,20 +33,58 @@ const figuras: Record<string, (svg: SVGSVGElement) => Figura> = {
   marioneta(svg) {
     const pose = { ...poseBase };
     const de = { x: 0, giro: 0 };
+    // En el celular, al terminar el baile, cuelga de sus hilos y se mece según se incline el teléfono.
+    const meta = { x: 0, y: 0 };
+    const cuerpo = { p: 0, v: 0 };
+    const pies = { p: 0, v: 0 };
+    const alto = { p: 0, v: 0 };
+    let bailando = false;
     const pieza = Object.fromEntries(Object.keys(marioneta(pose)).map((k) => [k, partes(svg, k)[0]]));
     const dibujar = () => {
-      const m = marioneta({ ...pose, x: pose.x + de.x, giro: pose.giro + de.giro });
+      const sube = Math.max(0, alto.p);
+      const dobla = Math.max(0, -alto.p);
+      const m = marioneta({
+        ...pose,
+        x: pose.x + de.x,
+        giro: pose.giro + de.giro + cuerpo.p * 5,
+        balanceo: cuerpo.p * 30,
+        arrastre: (pies.p - cuerpo.p) * 46 + cuerpo.p * 14,
+        manoI: pose.manoI + sube * 54 + Math.max(0, -cuerpo.p) * 26,
+        manoD: pose.manoD + sube * 54 + Math.max(0, cuerpo.p) * 26,
+        pieI: pose.pieI + dobla * 34,
+        pieD: pose.pieD + dobla * 26,
+      });
       for (const [k, valor] of Object.entries(m)) {
         pieza[k]?.setAttribute(/^(hilos|brazo|pierna)/.test(k) ? 'd' : 'transform', valor);
       }
     };
-    const baile = createTimeline({ autoplay: false, onUpdate: dibujar, defaults: { ease: 'inOut(2)', duration: 260 } })
+    const mece = createTimer({
+      autoplay: false,
+      onUpdate: ({ deltaTime }) => {
+        // Mientras baila, la inclinación se retira poco a poco para no estorbarle.
+        const [x, y] = bailando ? [0, 0] : [meta.x, meta.y];
+        mecer(cuerpo, x, deltaTime, 60, 6);
+        mecer(pies, cuerpo.p, deltaTime, 90, 5);
+        mecer(alto, y, deltaTime, 70, 9);
+        dibujar();
+        if (quieto(cuerpo, x) && quieto(pies, x) && quieto(alto, y)) mece.pause();
+      },
+    });
+    const baile = createTimeline({ autoplay: false, onUpdate: dibujar, onComplete: () => { bailando = false; mece.play(); }, defaults: { ease: 'inOut(2)', duration: 260 } })
       .add(pose, { y: [-430, 0], duration: 1300, ease: 'outBounce' }, 0)
       .add(pose, { pieI: [{ to: 34 }, { to: 0 }], pieD: [{ to: 30, delay: 120 }, { to: 0 }] }, 520)
       .add(pose, { giro: [{ to: -9 }, { to: 4 }, { to: -7 }, { to: 0, duration: 500 }], manoD: [{ to: 120 }, { to: 74 }, { to: 124 }, { to: 80 }, { to: 122 }, { to: 0, duration: 520 }] }, 1350)
       .add(pose, { x: [{ to: -26 }, { to: 26, duration: 420 }, { to: -18, duration: 380 }, { to: 0, duration: 420 }], pieI: [{ to: 58 }, { to: 0 }, { to: 52 }, { to: 0 }], pieD: [{ to: 0 }, { to: 58 }, { to: 0 }, { to: 46 }, { to: 0 }], manoI: [{ to: 60 }, { to: 10 }, { to: 64 }, { to: 0 }] }, 3050);
     return {
-      tocar: () => void baile.restart(),
+      tocar: () => {
+        bailando = true;
+        baile.restart();
+      },
+      inclinar: (x, y) => {
+        meta.x = x;
+        meta.y = y;
+        if (!bailando) mece.play();
+      },
       seguir: (x, y) => animate(de, { x: x * 34, giro: x * 13 + y * 4, duration: 700, ease: 'out(3)', onUpdate: dibujar }),
     };
   },
@@ -115,7 +156,7 @@ const figuras: Record<string, (svg: SVGSVGElement) => Figura> = {
 
 /** Cada figura actúa al entrar en pantalla y repite cuando alguien se acerca. Ninguna pasa de 5 segundos. */
 export function animarFiguras() {
-  const vistas = new Map<Element, Figura & { hasta: number }>();
+  const vistas = new Map<Element, Figura & { hasta: number; visible: boolean }>();
   const actuar = (f: Figura & { hasta: number }) => {
     if (performance.now() < f.hasta) return;
     f.hasta = performance.now() + 4900;
@@ -125,18 +166,21 @@ export function animarFiguras() {
     (entradas) => {
       for (const e of entradas) {
         const f = vistas.get(e.target);
-        if (f && e.isIntersecting) actuar(f);
+        if (!f) continue;
+        f.visible = e.isIntersecting;
+        if (e.isIntersecting) actuar(f);
       }
     },
     { threshold: 0.55 },
   );
   for (const svg of document.querySelectorAll<SVGSVGElement>('[data-figura]')) {
-    const f = { ...figuras[svg.dataset.figura!](svg), hasta: 0 };
+    const f = { ...figuras[svg.dataset.figura!](svg), hasta: 0, visible: false };
     vistas.set(svg, f);
     ojo.observe(svg);
     const zona = svg.closest<HTMLElement>('[data-acto]') ?? svg.parentElement!;
     zona.addEventListener('pointerenter', () => actuar(f));
     zona.addEventListener('focusin', () => actuar(f));
+    if (f.inclinar) alInclinar((x, y) => f.visible && f.inclinar!(x, y));
     if (f.seguir && matchMedia('(hover: hover)').matches) {
       zona.addEventListener('pointermove', (e) => {
         const r = zona.getBoundingClientRect();
