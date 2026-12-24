@@ -34,7 +34,7 @@ export const semana = [
     dias: 'Miércoles',
     nombre: 'Teatro y cuentacuentos',
     horas: '5 a 7 pm',
-    edad: 'De 5 a 12 años',
+    edad: 'De 5 a 11 años',
     texto: 'Juegos de rol, utilería, disfraces e historias en vivo para que niñas y niños ganen confianza en su propia voz.',
   },
   {
